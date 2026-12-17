@@ -1,0 +1,566 @@
+{
+"BACLIEUCM": [
+"59BE"
+],
+"BENTRELA": [
+"54BG",
+"48BG"
+],
+"BIENHOADN": [
+"47NB"
+],
+"BINHHIEPLA": [
+"48BD"
+],
+"BTHUANDN": [
+"41NM",
+"47NM"
+],
+"CAIMEPVT": [
+"51CI"
+],
+"CANGCANTHO": [
+"54CB"
+],
+"CAOLANHCDT": [
+"49C2",
+"49C1"
+],
+"CATLOVT": [
+"51BE"
+],
+"CHCHONGKG": [
+"53CD"
+],
+"CKBPSINH": [
+"20BD"
+],
+"CKBUPRANG": [
+"41B1",
+"40B1"
+],
+"CKCAMPHA": [
+"20CG"
+],
+"CKCAMRANH": [
+"41AB"
+],
+"CKCAROONG": [
+"31BF"
+],
+"CKCAUTREO": [
+"30BB",
+"30BI"
+],
+"CKCCAMRANH": [
+"41CC"
+],
+"CKCCHANMAY": [
+"33CF",
+"33CC"
+],
+"CKCCUALO": [
+"29CC"
+],
+"CKCCUAVIET": [
+"32CD"
+],
+"CKCDANANG": [
+"34CE"
+],
+"CKCHONLA": [
+"31CD"
+],
+"CKCLONGAN": [
+"48CF"
+],
+"CKCNGHISON": [
+"27F2"
+],
+"CKCVUNGANG": [
+"30F1",
+"30F2"
+],
+"CKDUNGQUAT": [
+"35CB"
+],
+"CKHOANHMO": [
+"20BC"
+],
+"CKHONGAI": [
+"20CF"
+],
+"CKLAOBAO": [
+"32BB"
+],
+"CKLETHANH": [
+"38B1",
+"38B2"
+],
+"CKLTHINH": [
+"61BC"
+],
+"CKMONGCAI": [
+"20BB"
+],
+"CKNAMCAN": [
+"29BB"
+],
+"CKNAMGIANG": [
+"60BD"
+],
+"CKNHATRANG": [
+"41CB"
+],
+"CKPHUQUOC": [
+"53CH"
+],
+"CKQTCHALO": [
+"31BB"
+],
+"CKQTLALAY": [
+"32BC"
+],
+"CKQTNAMEO": [
+"27B1",
+"27B2"
+],
+"CKQUYNHON": [
+"37CB"
+],
+"CKSBDANANG": [
+"34AB"
+],
+"CKTHANHHOA": [
+"27F1"
+],
+"CKVANGIA": [
+"20CE"
+],
+"CKVANPHONG": [
+"41PE"
+],
+"CKXUANHAI": [
+"30CC"
+],
+"CMYTHOIAG": [
+"50CE"
+],
+"CNAMCANCM": [
+"59BD"
+],
+"CNQUANGNAM": [
+"60C1",
+"60C2"
+],
+"CONDAOVT": [
+"51CH"
+],
+"CSANBAYVT": [
+"51CB"
+],
+"CTHANHBP": [
+"61PA"
+],
+"CTHOPBD": [
+"43CN"
+],
+"DBBHQMP": [
+"43K4"
+],
+"DCRXAMATTN": [
+"45C2"
+],
+"DINHBADT": [
+"49BG"
+],
+"DNVLBTDN": [
+"47I1"
+],
+"DNVMBAITN": [
+"45B1"
+],
+"DNVMPBD": [
+"43K1"
+],
+"DNVTBANGTN": [
+"45F1"
+],
+"DNVXAMATTN": [
+"45C1"
+],
+"DUCHOALA": [
+"48BI"
+],
+"GTHANHKG": [
+"53BK"
+],
+"HATIENKG": [
+"53BC"
+],
+"HDIEUBP": [
+"61BB"
+],
+"HOALUBP": [
+"61BA"
+],
+"HOIDONGAG": [
+"50BC"
+],
+"HQBACGIANG": [
+"18BC"
+],
+"HQBACHN": [
+"01E1"
+],
+"HQBACKAN": [
+"18PK",
+"11PK"
+],
+"HQBACNINH": [
+"18A3"
+],
+"HQBACTL": [
+"01NV"
+],
+"HQBATXAT": [
+"13BD"
+],
+"HQBMTHUOT": [
+"40BC"
+],
+"HQCAMAU": [
+"59BD"
+],
+"HQCHIMA": [
+"15BC"
+],
+"HQCKADOT": [
+"33BA"
+],
+"HQCKCDNA": [
+"47D3",
+"47D1",
+"47D2"
+],
+"HQCKCKYHA": [
+"60CB"
+],
+"HQCKQTBOY": [
+"34PD",
+"38BC",
+"38PD"
+],
+"HQCNC": [
+"02PG",
+"02F3"
+],
+"HQCOCNAM": [
+"15BD"
+],
+"HQCPN": [
+"01DD",
+"02DS"
+],
+"HQCPNHCM": [
+"06DS",
+"02DS"
+],
+"HQCPNHN": [
+"01DD"
+],
+"HQDALAT": [
+"41D1",
+"40D1"
+],
+"HQDINHVU": [
+"03EE"
+],
+"HQDONGDANG": [
+"15SI"
+],
+"HQDSLAOCAI": [
+"13G1",
+"13G2"
+],
+"HQGIATHUY": [
+"01IK"
+],
+"HQHAIDUONG": [
+"03PJ"
+],
+"HQHANAM": [
+"28NJ"
+],
+"HQHGCT": [
+"54CE"
+],
+"HQHOABINH": [
+"01PQ"
+],
+"HQHOALAC": [
+"01M1",
+"01PL"
+],
+"HQHPKV1": [
+"03CC"
+],
+"HQHPKV2": [
+"03CE"
+],
+"HQHPKV3": [
+"03TG"
+],
+"HQHUNGYEN": [
+"28PL",
+"03PL"
+],
+"HQHUUNGHI": [
+"15BB"
+],
+"HQKCNQNGAI": [
+"35NC"
+],
+"HQKCXKCNHP": [
+"03PA",
+"03NK"
+],
+"HQLONGSAP": [
+"27BE",
+"12BE"
+],
+"HQLTRUNG": [
+"02F1",
+"02F2"
+],
+"HQLYVAN": [
+"11G1",
+"11G2"
+],
+"HQMKHUONG": [
+"13BC"
+],
+"HQMLTHANG": [
+"12H1"
+],
+"HQMTLANG": [
+"12H1",
+"12H2"
+],
+"HQNAMDINH": [
+"28PE"
+],
+"HQNINHBINH": [
+"28PC"
+],
+"HQNOIBAI": [
+"01B1",
+"01B2",
+"01B5",
+"01B6"
+],
+"HQNTHUAN": [
+"41BH"
+],
+"HQPHUYEN": [
+"37TC"
+],
+"HQPOPEO": [
+"11BH"
+],
+"HQQTLAOCAI": [
+"13BB"
+],
+"HQSAMPUN": [
+"10BD",
+"10BF"
+],
+"HQSGKV1": [
+"02CI"
+],
+"HQSGKV2": [
+"02CV"
+],
+"HQSGKV3": [
+"02H1",
+"02H2",
+"02H3"
+],
+"HQSGKV4": [
+"02IK"
+],
+"HQSOCGIANG": [
+"11BF"
+],
+"HQSONLA": [
+"12BI",
+"12F1",
+"12F2"
+],
+"HQSONLACK": [
+"12F2",
+"12BI"
+],
+"HQTALUNG": [
+"11B1",
+"11B2"
+],
+"HQTANTHANH": [
+"15BE"
+],
+"HQTAYTRANG": [
+"12B1",
+"12B2"
+],
+"HQTDMOT": [
+"43PC"
+],
+"HQTHAIBINH": [
+"28CD",
+"03CD"
+],
+"HQTHUYAN": [
+"33PD"
+],
+"HQTIENSON": [
+"18ID"
+],
+"HQTNGUYEN": [
+"18B1",
+"18B2"
+],
+"HQTQUANG": [
+"10BI"
+],
+"HQTRALINH": [
+"11BE"
+],
+"HQTSNHAT": [
+"06B1",
+"02B1"
+],
+"HQTTHUAN": [
+"02PJ",
+"02XE"
+],
+"HQTTHUY": [
+"29BH",
+"10BB"
+],
+"HQVIETTRI": [
+"01PJ"
+],
+"HQVINH": [
+"29PF"
+],
+"HQVINHPHUC": [
+"01PR"
+],
+"HQXIMAN": [
+"10BC"
+],
+"HQXINMAN": [
+"10BC"
+],
+"HQYENBAI": [
+"13BT",
+"01BT"
+],
+"HQYENPHONG": [
+"18BE"
+],
+"HQYENVIEN": [
+"01SI"
+],
+"KATUMTN": [
+"45BE"
+],
+"KBINHAG": [
+"50BK"
+],
+"KCNDANANG": [
+"34CC",
+"34NG"
+],
+"KCNSTHANBD": [
+"43ND"
+],
+"KCNVNSGBD": [
+"43NF"
+],
+"KCXLBINHDN": [
+"47XE"
+],
+"KTMCNMBTN": [
+"45B2"
+],
+"MQTAYLA": [
+"48BC"
+],
+"MYTHOLA": [
+"49CG",
+"48CG"
+],
+"NTRACHDN": [
+"47NG"
+],
+"NVPMYBRVT": [
+"51C1"
+],
+"PDONGTBTN": [
+"45F2"
+],
+"PHUOCTANTN": [
+"45BD"
+],
+"PHUQUOCKG": [
+"53CH"
+],
+"PSAPMVTAU": [
+"51C2"
+],
+"RACHGIAKG": [
+"53BE"
+],
+"SADECCDT": [
+"49C2"
+],
+"SOCTRANGCT": [
+"54PK"
+],
+"SONGTHANBD": [
+"43IH"
+],
+"SOTHUONGDT": [
+"49BE"
+],
+"TAYDOCT": [
+"54PH"
+],
+"THBINHDT": [
+"49BG",
+"49BF"
+],
+"THPHUOCDT": [
+"49BB"
+],
+"TINHBIENAG": [
+"50BB"
+],
+"TNHATDN": [
+"47NF"
+],
+"TRAVINHCT": [
+"54CF"
+],
+"VHUONGBD": [
+"43NG",
+"43PB"
+],
+"VINHLONGCT": [
+"54CD"
+],
+"VXUONGAG": [
+"50BD"
+]
+}

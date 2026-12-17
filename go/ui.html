@@ -1,0 +1,863 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lấy mã vạch tờ khai · Thắng Lợi Logistics</title>
+<link rel="icon" href="/logo.png">
+<style>
+:root{
+  --bg:#f4f6fb; --card:#fff; --text:#0f1b33; --muted:#5b6880; --line:#e3e8f1;
+  --th:#f7f9fc; --soft:#f7f9fd; --hover:#f4f8ff; --input:#fbfcfe; --btnh:#f1f5fb; --code:#eef2f8; --drop1:#fbfcff; --drop2:#f2f6fe; --dropb:#b7c6e3;
+  --brand:#1f4e9c; --brand-2:#163a76; --brand-soft:#e8effb; --accent:#d62828;
+  --ok:#15803d; --ok-bg:#dcfce7; --warn:#b45309; --warn-bg:#fef3c7; --err:#b91c1c; --err-bg:#fee2e2;
+  --run:#1d4ed8; --run-bg:#dbeafe; --wait:#475569; --wait-bg:#eef2f7;
+  --radius:14px; --shadow:0 1px 2px rgba(16,24,40,.05),0 4px 16px rgba(16,24,40,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14.5px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+button{font:inherit;cursor:pointer}
+.mono{font-family:"Cascadia Mono",Consolas,"SFMono-Regular",monospace;letter-spacing:.2px}
+
+/* Header */
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.hwrap{max-width:1360px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:16px}
+.logo{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 3px var(--brand-soft)}
+.brand h1{margin:0;font-size:17px;font-weight:700;color:var(--brand-2);letter-spacing:.2px}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.brand p b{color:var(--accent);font-weight:600}
+.hact{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);color:var(--text);
+  padding:8px 13px;border-radius:10px;font-weight:600;font-size:13px;transition:.15s;white-space:nowrap}
+.btn:hover{border-color:#9fb1d1;background:var(--btnh)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-2)}
+.btn.warn{background:var(--warn-bg);border-color:#f6d98a;color:#7c3d06}
+.btn.warn:hover{background:#fde9a8}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn svg{width:16px;height:16px}
+.ibtn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 9px;font-size:12px;font-weight:600;color:var(--brand-2)}
+.ibtn:hover{background:var(--brand-soft);border-color:#c8d6f0}
+.ibtn:disabled{opacity:.35;cursor:not-allowed;background:var(--card)}
+
+main{max-width:1360px;margin:0 auto;padding:18px 24px 40px}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.tab{background:none;border:none;padding:10px 16px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tab.on{color:var(--brand);border-bottom-color:var(--brand)}
+
+/* Stats */
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);
+  text-align:left;border-left:5px solid var(--c,#94a3b8);transition:.15s}
+.stat:hover{transform:translateY(-1px)}
+.stat.on{outline:2px solid var(--c);outline-offset:-1px}
+.stat .n{font-size:28px;font-weight:700;line-height:1.1;color:var(--c)}
+.stat .l{color:var(--muted);font-weight:600;font-size:12.5px;margin-top:2px}
+
+/* Dropzone */
+.drop{border:2px dashed var(--dropb);background:linear-gradient(180deg,var(--drop1),var(--drop2));border-radius:var(--radius);
+  padding:22px;display:flex;align-items:center;gap:18px;transition:.15s;margin-bottom:16px}
+.drop.over{border-color:var(--brand);background:var(--brand-soft)}
+.drop .ic{width:52px;height:52px;border-radius:14px;background:var(--brand);display:grid;place-items:center;flex:none}
+.drop .ic svg{width:28px;height:28px;color:#fff}
+.drop h3{margin:0;font-size:16px}
+.drop p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.drop .btn{margin-left:auto}
+
+.sitebar{display:none;border-radius:12px;padding:12px 16px;margin-bottom:14px;align-items:center;gap:14px;border:1px solid}
+.sitebar.down{display:flex;background:#fff1f2;border-color:#fecdd3;color:#9f1239}
+.sitebar.change{display:flex;background:#faf5ff;border-color:#e9d5ff;color:#6b21a8}
+.sitebar b{display:block;font-size:14.5px;margin-bottom:2px}.sitebar .btn{margin-left:auto}
+.newbar.bad{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+.newbar{display:none;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:12px;padding:12px 16px;margin-bottom:14px;align-items:center;gap:12px;font-weight:600}
+.newbar.on{display:flex}.newbar .btn{margin-left:auto}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--ok-bg);color:var(--ok);white-space:nowrap}
+.chip.bad{background:var(--err-bg);color:var(--err)}
+.auto{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);font-weight:600;white-space:nowrap}
+.auto input[type=number]{width:58px;border:1px solid var(--line);border-radius:8px;padding:5px 6px;font:inherit;background:var(--card);color:var(--text)}
+.sw{position:relative;width:38px;height:22px;flex:none}.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:#cbd5e1;border-radius:99px;transition:.15s;cursor:pointer}
+.sw span:before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s}
+.sw input:checked+span{background:var(--ok)}.sw input:checked+span:before{transform:translateX(16px)}
+tr.r.moi td{background:#f0fdf4!important}tr.r.moi td:first-child{box-shadow:inset 4px 0 0 #16a34a}
+.newtag{display:inline-block;background:#16a34a;color:#fff;font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:5px;margin-left:6px;vertical-align:middle;letter-spacing:.5px}
+.b-LOI_TRANG{background:#f3e8ff;color:#7e22ce}
+.recv{display:none;position:relative;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:12px;padding:12px 40px 12px 16px;margin-bottom:14px}
+.recv.on{display:block}.recv.warn{background:#fffbeb;border-color:#fde68a;color:#92400e}.recv.bad{background:#fff1f2;border-color:#fecdd3;color:#9f1239}
+.recv .rt{font-weight:700}.recv ul{margin:6px 0 0;padding-left:20px}.recv li{margin:2px 0}.recv ul.up{color:#075985}
+.recv .x{position:absolute;right:10px;top:8px;border:none;background:none;font-size:20px;cursor:pointer;color:inherit}
+.banner{background:var(--warn-bg);border:1px solid #f6d98a;color:#7c3d06;padding:10px 14px;border-radius:10px;margin-bottom:14px;font-weight:600;display:none}
+
+/* Card + table */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.toolbar{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.toolbar h2{margin:0 8px 0 2px;font-size:15px}
+.search{flex:1;min-width:200px;max-width:340px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;background:var(--input);color:var(--text)}
+.search:focus,select:focus{outline:2px solid #bcd0f3;border-color:var(--brand)}
+select{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;background:var(--card);color:var(--text);font-weight:600}
+
+.toolbar .btn{min-height:36px;font-size:13px;white-space:nowrap}
+.dlgrp{background:var(--brand-soft);border:1px solid var(--line);border-radius:12px;padding:6px 10px}
+.dlt{font-weight:700;font-size:12px;color:var(--brand-2);text-transform:uppercase;letter-spacing:.04em}
+.btn.dl{background:var(--brand,#1f4e9c);color:#fff;border-color:transparent;font-weight:700;min-height:40px;padding:0 16px}
+.btn.dl:disabled{opacity:.45}
+.ibtn.dl{background:var(--brand,#1f4e9c);color:#fff;border-color:transparent;min-height:34px;font-size:13px}
+.pk{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.pk .btn{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.pkc{display:inline-flex;align-items:center;gap:2px;max-width:100%}
+.pkx{text-decoration:none;padding:4px 6px;border-radius:6px;font-size:13px;color:var(--muted)}
+.pkx:hover{background:#e8eef7}
+.pk h5{width:100%;margin:6px 0 0;font-size:12px;color:var(--muted)}
+.tgrp{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.zipl{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);white-space:nowrap;cursor:pointer}
+.setpanel{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;padding:14px;border-bottom:1px solid var(--line);background:var(--soft)}
+.sg{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.sg h4{margin:0;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.sg .btn{min-height:34px}
+.sg select{width:auto;max-width:100%}
+.tright{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center;flex:1 1 360px;min-width:0}
+.tright .btn,.tright label{white-space:nowrap}
+.tblwrap{overflow:auto;max-height:calc(100vh - 380px);min-height:220px}
+table{width:100%;border-collapse:collapse}
+th{position:sticky;top:0;background:var(--th);color:var(--muted);text-transform:uppercase;font-size:11.5px;letter-spacing:.4px;
+  text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:1}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+#rows tr.r{counter-increment:n -1}.rn::before{content:counter(n)}
+tr.r:hover td{background:var(--hover)}
+td.num{text-align:right;white-space:nowrap}
+.sotk{font-weight:700;font-size:14.5px;color:var(--brand-2)}
+.sub{color:var(--muted);font-size:12px;margin-top:2px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dn{max-width:230px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-weight:700;font-size:12px;white-space:nowrap}
+.b-OK{background:var(--ok-bg);color:var(--ok)} .b-CHUA_TKTQ{background:var(--warn-bg);color:var(--warn)}
+.b-DA_QUA{background:#e0f2fe;color:#0369a1} .b-LOI{background:var(--err-bg);color:var(--err)} .b-DANG{background:var(--run-bg);color:var(--run)} .b-CHO{background:var(--wait-bg);color:var(--wait)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.spin{width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.luong{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:700;margin-left:4px}
+.l-Xanh{background:#dcfce7;color:#15803d}.l-Vàng{background:#fef9c3;color:#a16207}.l-Đỏ{background:#fee2e2;color:#b91c1c}
+.note{font-size:12px;color:var(--muted);margin-top:4px;max-width:280px}
+tr.r[data-l="LOI"] .note{color:var(--err)} tr.r[data-l="CHUA_TKTQ"] .note{color:var(--warn)}
+.fix{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.fix input{width:120px;border:1px solid #f1b4b4;border-radius:8px;padding:5px 8px;font:inherit;font-size:12.5px;background:var(--card);color:var(--text)}
+.fix input.hq{width:110px}
+.fix input:focus{outline:2px solid #bcd0f3;border-color:var(--brand)}
+.acts{display:flex;flex-direction:column;gap:5px;white-space:nowrap}
+.empty{padding:48px 20px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--text);font-size:15px;margin-bottom:4px}
+footer{color:var(--muted);font-size:12px;margin-top:14px;display:flex;gap:18px;flex-wrap:wrap}
+footer code{background:var(--code);padding:1px 6px;border-radius:5px}
+.toast{position:fixed;right:20px;bottom:20px;background:#0f1b33;color:#fff;padding:11px 16px;border-radius:10px;box-shadow:var(--shadow);
+  opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none;max-width:420px}
+.toast.show{opacity:1;transform:none}
+.prog{display:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.prog.on{display:block}
+.prog .pt{display:flex;justify-content:space-between;font-weight:700;font-size:13.5px;margin-bottom:8px}
+.prog .pb{height:10px;background:#e8eef7;border-radius:999px;overflow:hidden}
+.prog .pb i{display:block;height:100%;background:linear-gradient(90deg,#1f4e9c,#3b82f6);border-radius:999px;transition:width .4s}
+.prog.fin .pb i{background:#16a34a}
+.rng{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rng input[type=date],.rng select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px;background:var(--card);color:var(--text)}
+.qb{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:4px 11px;font:inherit;font-size:12.5px;cursor:pointer}
+.qb:hover{background:var(--btnh)}
+.lg{font-size:13px;border-bottom:1px solid var(--line);padding:7px 12px;display:flex;gap:12px}
+.lg .t{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.lg .k{min-width:96px;font-weight:700;font-size:12px}
+.k-ok{color:#15803d}.k-chua{color:#b45309}.k-loi,.k-trang{color:#b91c1c}.k-qua{color:#0369a1}.k-nhan{color:#1d4ed8}.k-tudong{color:#7c3aed}.k-he{color:var(--muted)}
+body[data-tab="hist"] #recv,body[data-tab="hist"] #prog,body[data-tab="log"] #recv,body[data-tab="log"] #prog{display:none!important}
+.hidden{display:none!important}
+@media (max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.hwrap,main{padding-left:16px;padding-right:16px}.drop{flex-wrap:wrap}}
+
+/* ===== Giao diện mới ===== */
+:root[data-theme="dark"]{--bg:#0e1626;--card:#162033;--text:#e6ecf7;--muted:#9fb0cc;--line:#26354f;--brand:#5b8def;--brand-2:#9dbdff;--brand-soft:#1c2c4a;--accent:#ff6b6b;
+  --ok:#4ade80;--ok-bg:#12351f;--warn:#fbbf24;--warn-bg:#3a2d0c;--err:#f87171;--err-bg:#3b1618;--run:#7aa7ff;--run-bg:#1a2c52;--wait:#b6c2d9;--wait-bg:#212d44;
+  --th:#1a263c;--soft:#131d30;--hover:#1b2a45;--input:#111a2c;--btnh:#1d2b46;--code:#1f2d46;--drop1:#162238;--drop2:#13203a;--dropb:#3a5486;--shadow:0 1px 2px rgba(0,0,0,.4),0 4px 16px rgba(0,0,0,.35)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1626;--card:#162033;--text:#e6ecf7;--muted:#9fb0cc;--line:#26354f;--brand:#5b8def;--brand-2:#9dbdff;--brand-soft:#1c2c4a;--accent:#ff6b6b;
+  --ok:#4ade80;--ok-bg:#12351f;--warn:#fbbf24;--warn-bg:#3a2d0c;--err:#f87171;--err-bg:#3b1618;--run:#7aa7ff;--run-bg:#1a2c52;--wait:#b6c2d9;--wait-bg:#212d44;
+  --th:#1a263c;--soft:#131d30;--hover:#1b2a45;--input:#111a2c;--btnh:#1d2b46;--code:#1f2d46;--drop1:#162238;--drop2:#13203a;--dropb:#3a5486;--shadow:0 1px 2px rgba(0,0,0,.4),0 4px 16px rgba(0,0,0,.35)}}
+:root[data-theme="dark"] .btn.primary,:root[data-theme="dark"] .btn.dl,:root[data-theme="dark"] .ibtn.dl{color:#0e1626}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.primary,:root:not([data-theme="light"]) .btn.dl,:root:not([data-theme="light"]) .ibtn.dl{color:#0e1626}}
+:root[data-theme="dark"] .btn.warn,:root[data-theme="dark"] .newbar,:root[data-theme="dark"] .banner{color:#fde7a8}
+:root[data-theme="dark"] .newbar,:root[data-theme="dark"] .recv{background:#12351f;border-color:#1f5a35;color:#bbf7d0}
+:root[data-theme="dark"] .recv.warn,:root[data-theme="dark"] .banner{background:#3a2d0c;border-color:#6b5316;color:#fde7a8}
+:root[data-theme="dark"] .l-Xanh{background:#12351f;color:#4ade80}:root[data-theme="dark"] .l-Vàng{background:#3a3410;color:#facc15}:root[data-theme="dark"] .l-Đỏ{background:#3b1618;color:#f87171}
+:root[data-theme="dark"] .b-DA_QUA{background:#10324a;color:#7dd3fc}
+:root[data-theme="dark"] tr.r.moi td{background:#12351f!important}
+:root[data-theme="dark"] #delbar,:root[data-theme="dark"] #hidebar{background:var(--soft)!important;border-color:var(--line)!important}
+:root[data-theme="dark"] .toast{background:#e6ecf7;color:#0e1626}
+
+header{box-shadow:0 1px 0 var(--line)}
+.hwrap{padding:8px 20px;gap:12px;max-width:1500px}
+.logo{width:40px;height:40px;box-shadow:0 0 0 2px var(--brand-soft)}
+.brand h1{font-size:15px}.brand p{font-size:12.5px;margin:0}
+main{max-width:1500px;padding:14px 20px 90px}
+.iconbtn{width:36px;height:36px;padding:0;justify-content:center;border-radius:10px}
+.hact{align-items:center}
+.tabs{margin-bottom:12px}
+.stat{padding:8px 14px;border-radius:999px;box-shadow:none;display:flex;align-items:center;gap:10px;border-left:1px solid var(--line);position:relative}
+.stat::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+.stat .n{font-size:18px;order:2;color:var(--text)}
+.stat .l{margin:0;font-size:13px;order:1;color:var(--muted)}
+.stat.on{background:var(--c);outline:none;border-color:var(--c)}
+.stat.on .n,.stat.on .l{color:#fff}.stat.on::before{background:#fff}
+.stat:hover{transform:none;border-color:var(--c)}
+.drop{padding:34px 24px;margin-bottom:14px;flex-wrap:wrap;justify-content:center;text-align:left;cursor:pointer}
+.drop .ic{width:64px;height:64px;border-radius:18px}.drop h3{font-size:19px}
+.drop .btn{margin-left:0}
+.drop.compact{padding:10px 16px;gap:12px;justify-content:flex-start}
+.drop.compact .ic{width:34px;height:34px;border-radius:10px}.drop.compact .ic svg{width:18px;height:18px}
+.drop.compact h3{font-size:14px}.drop.compact p{display:none}.drop.compact .btn{margin-left:0}
+.drop.compact .dh{margin-right:auto}
+.prog{padding:8px 14px;margin-bottom:10px}.prog .pt{margin-bottom:6px}.prog .pb{height:7px}
+.toolbar{padding:10px 12px;gap:8px}
+.toolbar h2{display:none}
+.search{max-width:320px;padding:8px 12px 8px 34px;background:var(--input) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa8c0' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 10px center/16px}
+.menu{position:relative;display:inline-block}
+.mpop{position:absolute;right:0;top:calc(100% + 6px);min-width:240px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(16,24,40,.22);padding:6px;z-index:30;display:none}
+.menu.open>.mpop{display:block}
+.mpop button,.mpop label{display:flex;width:100%;align-items:center;gap:8px;text-align:left;border:none;background:none;color:var(--text);padding:9px 10px;border-radius:8px;font-weight:600;font-size:13.5px;cursor:pointer}
+.mpop button:hover,.mpop label:hover{background:var(--btnh)}
+.mpop button:disabled{opacity:.4;cursor:not-allowed}
+.mpop hr{border:none;border-top:1px solid var(--line);margin:4px 0}
+.mpop .dng{color:var(--err)}
+#rmenu{position:fixed;display:none}
+#rmenu.on{display:block}
+th.s{cursor:pointer;user-select:none}th.s:hover{color:var(--text)}
+th.s::after{content:"";margin-left:5px;opacity:.35;font-size:10px}
+th.s[data-d="1"]::after{content:"▲";opacity:1;color:var(--brand)}th.s[data-d="-1"]::after{content:"▼";opacity:1;color:var(--brand)}
+th{font-size:12px}
+td{padding:10px 12px}
+#rows tr.r td:first-child{box-shadow:inset 4px 0 0 var(--st,transparent)}
+#rows tr.r[data-l="OK"]{--st:var(--ok)}#rows tr.r[data-l="CHUA_TKTQ"]{--st:var(--warn)}#rows tr.r[data-l="DA_QUA"]{--st:#0ea5e9}
+#rows tr.r[data-l="LOI"],#rows tr.r[data-l="LOI_TRANG"]{--st:var(--err)}#rows tr.r[data-l="DANG"]{--st:var(--run)}
+#rows tr.r.sel td{background:var(--brand-soft)}
+.sotk{font-size:15px}
+.note{max-width:340px;font-size:12.5px;line-height:1.4}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+.acts{flex-direction:row;align-items:center;gap:6px}
+.ibtn.more{width:32px;height:32px;padding:0;font-size:16px;line-height:1}
+.mini{display:none;color:var(--muted);font-size:12px;margin-top:2px}
+.dock{position:fixed;right:16px;bottom:16px;width:min(440px,calc(100vw - 32px));display:flex;flex-direction:column-reverse;gap:10px;z-index:40;max-height:70vh;overflow:auto}
+.dock>*{margin:0!important;box-shadow:0 8px 28px rgba(16,24,40,.25)}
+.dock .recv{max-height:50vh;overflow:auto}
+.toast{left:50%;right:auto;bottom:24px;transform:translate(-50%,10px);z-index:60;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.fab{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 34px rgba(16,24,40,.3);
+  padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;opacity:0;pointer-events:none;transition:.18s;z-index:50;max-width:calc(100vw - 24px)}
+.fab.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.fab b{padding:0 6px}
+.kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;font:600 11.5px "Cascadia Mono",Consolas,monospace;background:var(--card);color:var(--muted)}
+footer{font-size:12px;align-items:center}
+.srcrow{display:flex;gap:6px;align-items:center}
+@media (max-width:1100px){.brand p{display:none}}
+@media (max-width:1180px){
+  #rows td:nth-child(3),#rows td:nth-child(6),#rows td:nth-child(7),table thead th:nth-child(3),table thead th:nth-child(6),table thead th:nth-child(7){display:none}
+  #tab-hist td:nth-child(3),#tab-hist td:nth-child(6),#tab-hist td:nth-child(7),#tab-hist th:nth-child(3),#tab-hist th:nth-child(6),#tab-hist th:nth-child(7){display:none}
+  .mini{display:block}.note{max-width:220px}.dn{max-width:200px}
+}
+@media (max-width:640px){
+  .hwrap,main{padding-left:10px;padding-right:10px}
+  .brand h1{font-size:12.5px;max-width:48vw;white-space:normal;line-height:1.25}
+  .logo{width:34px;height:34px}.drop{padding:18px 14px}.drop h3{font-size:16px}.drop .ic{width:46px;height:46px}
+  .stat{padding:6px 10px}.stat .l{font-size:12px}
+  .search{max-width:none;min-width:0;flex:1 1 100%}
+  td,th{padding:8px 8px}.sotk{font-size:14px}
+  .tright{flex:1 1 100%;justify-content:flex-start}
+  .acts .ibtn:not(.more){padding:5px 7px}
+}
+@media (max-width:640px){
+  .tblwrap{max-height:none;overflow:visible}
+  .tblwrap>div{overflow-x:visible!important}
+  table thead{display:none}
+  table,table tbody,table tr,table td{display:block;width:100%}
+  #rows tr.r,#hrows tr.r{position:relative;padding:10px 10px 8px 46px;border-bottom:1px solid var(--line)}
+  #rows tr.r td,#hrows tr.r td{border:none;padding:2px 0;max-width:none}
+  #rows tr.r td:first-child{position:absolute;left:0;top:0;bottom:0;width:42px;padding:12px 0 0 10px}
+  #rows tr.r td:nth-child(5){display:block}
+  #rows tr.r td:first-child{display:flex;flex-direction:column;gap:2px;align-items:flex-start;padding-top:12px}
+  #rows tr.r td:nth-child(9),#hrows tr.r td:last-child{padding-top:8px}
+  .acts{justify-content:flex-start}
+  .note,.dn,.sub{max-width:none}
+  .card{border-radius:12px}
+  .fab{left:8px;right:8px;transform:translate(0,20px);bottom:10px}.fab.on{transform:none}
+  .toast{max-width:calc(100vw - 24px)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <img class="logo" src="/logo.png" alt="Logo Thắng Lợi Logistics">
+    <div class="brand">
+      <h1>CÔNG TY CỔ PHẦN DỊCH VỤ LOGISTICS THẮNG LỢI</h1>
+      <p>Công cụ lấy <b>mã vạch tờ khai hải quan</b> tự động</p>
+    </div>
+    <div class="hact">
+      <span class="chip" id="sitechip" title="Nguồn dữ liệu chính">● taichinhcong.com</span>
+      <button class="btn iconbtn" title="Mở thư mục mã vạch" aria-label="Mở thư mục mã vạch" onclick="openWhat('out')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+      <button class="btn iconbtn" title="Mở file lịch sử Excel" aria-label="Mở file lịch sử Excel" onclick="openWhat('hist')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button>
+      <button class="btn iconbtn" id="themeBtn" title="Đổi giao diện sáng/tối (phím T)" aria-label="Đổi giao diện sáng tối" onclick="toggleTheme()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"/></svg></button>
+      <button class="btn iconbtn" id="setBtn" title="Cài đặt" aria-label="Cài đặt" onclick="toggleSet()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="tabs">
+    <button class="tab on" data-tab="today">Lô hiện tại</button>
+    <button class="tab" data-tab="hist">Lịch sử</button>
+    <button class="tab" data-tab="log">Nhật ký</button>
+  </div>
+
+  <div id="sitebar" class="sitebar"><div><b id="sitetitle"></b><span id="sitemsg"></span></div><button class="btn" onclick="siteCheck()">Kiểm tra trang ngay</button><button class="btn" style="margin-left:0" title="Trang của hải quan có mã captcha nên phải nhập tay" onclick="openWhat('pus')">Mở trang hải quan (nhập tay)</button></div>
+  <div id="prog" class="prog"><div class="pt"><span id="progt"></span><span><span id="progeta" style="color:var(--muted);font-weight:600"></span> <button class="ibtn" id="proghide" onclick="progHid=true;renderProg()" title="Ẩn thanh tiến độ">Ẩn</button></span></div><div class="pb"><i id="progbar" style="width:0"></i></div></div>
+  <div id="banner" class="banner"></div>
+
+  <!-- TAB XỬ LÝ -->
+  <section id="tab-today">
+    <div class="stats" id="stats">
+      <button class="stat" data-f="" style="--c:#1f4e9c"><div class="n" id="c-all">0</div><div class="l">Tất cả</div></button>
+      <button class="stat" data-f="RUN" style="--c:#1d4ed8"><div class="n" id="c-run">0</div><div class="l">Đang xử lý</div></button>
+      <button class="stat" data-f="OK" style="--c:#15803d"><div class="n" id="c-ok">0</div><div class="l">Đã lấy / đã qua KVGS</div></button>
+      <button class="stat" data-f="CHUA_TKTQ" style="--c:#b45309"><div class="n" id="c-chua">0</div><div class="l">Chưa có TKTQ</div></button>
+      <button class="stat" data-f="LOI" style="--c:#b91c1c"><div class="n" id="c-loi">0</div><div class="l">Lỗi</div></button>
+    </div>
+
+    <div class="drop" id="drop" title="Kéo thả file vào đây, hoặc bấm nút bên cạnh (phím O)">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>
+      <div class="dh">
+        <h3>Kéo thả file Excel tờ khai vào đây</h3>
+        <p>Nhận file Excel (.xlsx, .xlsm, .xls), PDF tờ khai (.pdf), file .zip hoặc .7z chứa nhiều Excel và cả thư mục. Mã vạch lưu theo số tờ khai.</p>
+      </div>
+      <button class="btn primary" onclick="document.getElementById('pick').click()">Chọn file Excel</button>
+      <button class="btn" onclick="document.getElementById('pickdir').click()">Chọn thư mục</button>
+      <input type="file" id="pick" accept=".xlsx,.xlsm,.xls,.pdf,.zip,.7z" multiple class="hidden">
+      <input type="file" id="pickdir" webkitdirectory class="hidden">
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <h2 id="ttitle">Danh sách lô</h2>
+        <input class="search" id="q" placeholder="Tìm số tờ khai, doanh nghiệp…  ( / )" aria-label="Tìm lô">
+        <div class="tright">
+          <button class="btn warn" id="recheck" onclick="recheckAll()">Kiểm tra lại lô chưa TKTQ</button>
+          <div class="menu" id="mdl">
+            <button class="btn dl" onclick="toggleMenu('mdl',event)">⬇ Tải PDF ▾</button>
+            <div class="mpop">
+              <button id="saveSel" onclick="saveMany(true);closeMenus()">⬇ Đã chọn</button>
+              <button id="saveAll" onclick="saveMany(false);closeMenus()">⬇ Toàn bộ</button>
+              <hr>
+              <label title="Không tích: lưu từng file PDF riêng. Tích: gộp tất cả thành một file .zip"><input type="checkbox" id="asZip"> Gộp thành 1 file .zip</label>
+            </div>
+          </div>
+          <div class="menu" id="mclean">
+            <button class="btn" onclick="toggleMenu('mclean',event)">⋯ Dọn dẹp ▾</button>
+            <div class="mpop">
+              <button onclick="closeMenus();toggleHide()">Ẩn lô cũ…</button>
+              <button class="hidden" id="showHid" onclick="closeMenus();showHidden()"></button>
+              <button class="dng" onclick="closeMenus();toggleDel()">🗑 Xóa lô…</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="setpanel" class="setpanel" style="display:none">
+        <div class="sg"><h4>Tự động kiểm tra</h4>
+          <label class="auto" title="Tự tra lại các lô chưa thông quan theo chu kỳ"><span class="sw"><input type="checkbox" id="autoOn" onchange="saveAuto()"><span></span></span>Tự kiểm tra mỗi <input type="number" id="autoMin" min="5" max="720" onchange="saveAuto()"> phút</label>
+          <div class="sub" id="autoNext"></div></div>
+        <div class="sg"><h4>Thông báo</h4>
+          <label class="auto" title="Hiện thông báo Windows ở góc phải dưới khi lô vừa thông quan và đã lấy mã vạch (kể cả khi công cụ chạy nền)"><span class="sw"><input type="checkbox" id="notOn" onchange="saveNot()"><span></span></span>Thông báo</label>
+          <label class="auto"><span class="sw"><input type="checkbox" id="sndOn" onchange="saveNot()"><span></span></span>Tiếng</label>
+          <button class="btn" onclick="post('/api/notifytest')">Thử thông báo</button></div>
+        <div class="sg"><h4>Nguồn dự phòng</h4>
+          <label class="auto" title="Khi taichinhcong lỗi, tự lấy mã vạch từ trang pus.customs.gov.vn (không captcha). Chưa kiểm chứng trên trang thật."><span class="sw"><input type="checkbox" id="pusOn" onchange="saveNot()"><span></span></span>Dự phòng pus.customs.gov.vn</label>
+          <button class="btn" onclick="pusTest()">Thử trang pus</button></div>
+        <div class="sg"><h4>PDF</h4>
+          <div class="sub" style="max-width:none;white-space:normal">PDF luôn in từ trang web gốc bằng Edge/Chrome.</div>
+          <button class="btn" onclick="pdfTest()">Thử in PDF gốc</button></div>
+      </div>
+      <div id="hidebar" class="newbar" style="display:none;background:#f1f5fb;border-color:var(--line);color:var(--text)">
+        <span>Ẩn các lô đã xử lý</span>
+        <select id="hdays" onchange="hidePrev()"><option value="1">cũ hơn hôm nay</option><option value="3">cũ hơn 3 ngày</option><option value="7" selected>cũ hơn 7 ngày</option><option value="30">cũ hơn 30 ngày</option><option value="d">đến hết ngày…</option></select>
+        <input type="date" id="hdate" class="hidden" onchange="hidePrev()">
+        <b id="hidecnt"></b>
+        <button class="btn warn" id="hideok" onclick="hideGo()">Xác nhận ẩn</button><button class="btn" onclick="toggleHide()">Hủy</button>
+        <span style="color:var(--muted);font-size:12px">Chỉ ẩn khỏi bảng, không xóa PDF và không xóa lịch sử Excel. Có thể hiện lại.</span>
+      </div>
+      <div id="delbar" class="newbar" style="display:none;background:#fdf1f1;border-color:#f3c4c4;color:var(--text);flex-wrap:wrap">
+        <b style="color:#991b1b">Xóa lô</b>
+        <select id="ddays" onchange="delPrev()"><option value="sel">các lô đã chọn (ô tích)</option><option value="1">cũ hơn hôm nay</option><option value="3">cũ hơn 3 ngày</option><option value="7" selected>cũ hơn 7 ngày</option><option value="30">cũ hơn 30 ngày</option><option value="d">đến hết ngày…</option></select>
+        <input type="date" id="ddate" class="hidden" onchange="delPrev()">
+        <label><input type="checkbox" id="delPdf" checked onchange="delPrev()"> Xóa luôn file PDF mã vạch</label>
+        <label><input type="checkbox" id="delHist" onchange="delPrev()"> Xóa cả dòng trong file lịch sử Excel</label>
+        <b id="delcnt" style="color:#991b1b"></b>
+        <button class="btn warn" id="delok" onclick="delGo()">Xóa</button><button class="btn" onclick="toggleDel()">Hủy</button>
+        <span style="color:var(--muted);font-size:12px;flex-basis:100%">Xóa là vĩnh viễn, không hoàn tác. Lô đang xử lý không bị xóa. Muốn chỉ ẩn khỏi bảng thì dùng "Ẩn lô cũ…".</span>
+      </div>
+      <div class="tblwrap">
+        <div style="overflow-x:auto"><table>
+          <thead><tr id="thead"><th style="width:64px"><input type="checkbox" id="selAll" title="Chọn tất cả lô đang hiện" onchange="selAllChg(this.checked)"> <span style="font-weight:600">#</span></th><th class="s" data-k="so">Số tờ khai</th><th class="s" data-k="ngay">Ngày TK</th><th class="s" data-k="dn">Doanh nghiệp</th><th class="s" data-k="tq">Thông quan / Luồng</th><th class="s" data-k="kien">Số kiện</th><th class="s" data-k="tl">Trọng lượng</th><th class="s" data-k="kq">Kết quả</th><th style="width:150px"></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table></div>
+        <button class="btn hidden" id="moreRows" style="margin:10px auto;display:block" onclick="rowLimit+=ROWPAGE;render()"></button>
+        <div class="empty" id="empty"><b>Chưa có lô nào</b>Kéo thả file Excel tờ khai vào ô phía trên để bắt đầu.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB LỊCH SỬ -->
+  <section id="tab-hist" class="hidden">
+    <div class="card">
+      <div class="toolbar" style="flex-wrap:wrap;gap:10px">
+        <h2>Tìm lịch sử</h2>
+        <div class="rng">
+          Từ ngày <input type="date" id="hfrom"> đến ngày <input type="date" id="hto">
+          <button class="qb" onclick="quick(0)">Hôm nay</button><button class="qb" onclick="quick(6)">7 ngày</button><button class="qb" onclick="quick(29)">30 ngày</button><button class="qb" onclick="quick(-1)">Tất cả</button>
+          <select id="hst"><option value="">Mọi kết quả</option><option value="OK">Đã lấy mã vạch</option><option value="CHUA_TKTQ">Chưa có TKTQ</option><option value="DA_QUA">Đã qua KVGS</option><option value="LOI">Lỗi</option></select>
+        </div>
+        <input class="search" id="hq" placeholder="Số tờ khai, doanh nghiệp…">
+        <div class="tright"><span id="hsum" style="color:var(--muted);font-weight:600"></span></div>
+      </div>
+      <div class="tblwrap">
+        <div style="overflow-x:auto"><table>
+          <thead><tr><th>Ngày xử lý</th><th>Số tờ khai</th><th>Ngày TK</th><th>Doanh nghiệp</th><th>Thông quan / Luồng</th><th>Số kiện</th><th>Trọng lượng</th><th>Kết quả</th><th></th></tr></thead>
+          <tbody id="hrows"></tbody>
+        </table>
+        <button class="btn hidden" id="hmore" style="margin:10px auto;display:block" onclick="histLimit+=200;renderHist()"></button></div>
+        <div class="empty" id="hempty"><b>Không có lô nào</b>Thử mở rộng khoảng ngày. Lịch sử lưu trong file Excel, mỗi ngày một sheet.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB NHẬT KÝ -->
+  <section id="tab-log" class="hidden">
+    <div class="card">
+      <div class="toolbar">
+        <h2>Nhật ký hoạt động</h2>
+        <select id="lkind" class="rng" style="border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit"><option value="">Tất cả</option><option value="nhan">Nhận file</option><option value="ok">Lấy mã vạch</option><option value="chua">Chưa TKTQ</option><option value="qua">Đã qua KVGS</option><option value="loi">Lỗi lô</option><option value="trang">Lỗi trang web</option><option value="tudong">Tự kiểm tra</option><option value="he">Hệ thống</option></select>
+        <input class="search" id="lq" placeholder="Tìm trong nhật ký…">
+        <div class="tright"><span id="lsum" style="color:var(--muted);font-weight:600"></span></div>
+      </div>
+      <div class="tblwrap" id="logbox"></div>
+    </div>
+  </section>
+
+  <footer><span id="foot" style="display:contents"></span><span><span class="kbd">/</span> tìm · <span class="kbd">O</span> chọn file · <span class="kbd">R</span> kiểm tra lại · <span class="kbd">Del</span> xóa · <span class="kbd">Esc</span> bỏ chọn · <span class="kbd">T</span> sáng/tối</span></footer>
+</main>
+<div class="dock">
+  <div id="recv" class="recv"></div>
+  <div id="newbar" class="newbar"><span id="newmsg"></span><button class="btn" onclick="seen()">Đã xem</button></div>
+  <div id="savebar" class="newbar" style="display:none;justify-content:space-between"><span id="savemsg"></span><span><button class="btn" id="saveopen" onclick="post('/api/open?what=savedir')">Mở thư mục</button> <button class="btn" onclick="document.getElementById('savebar').style.display='none'">Đóng</button></span></div>
+</div>
+<div class="fab" id="fab"></div>
+<div class="mpop" id="rmenu"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LBL={OK:'Đã lấy mã vạch',DA_QUA:'Đã qua KVGS',CHUA_TKTQ:'Chưa có TKTQ',LOI:'Lỗi',DANG:'Đang xử lý',CHO:'Đang chờ',LOI_TRANG:'Lỗi trang web'};
+let state={jobs:[]}, filter='', tab='today';
+
+function toast(m,ms){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),ms||2600)}
+async function post(u){const r=await fetch(u,{method:'POST'});if(!r.ok){toast(await r.text());return null}return r.json()}
+function openWhat(w){post('/api/open?what='+w)}
+function badge(l){return `<span class="badge b-${l}">${l==='DANG'?'<span class="spin"></span>':'<span class="dot"></span>'}${LBL[l]||esc(l)}</span>`}
+function luong(s){return s?`<span class="luong l-${esc(s)}">${esc(s)}</span>`:''}
+function tq(tt,lg){return tt||lg?`${esc(tt)||'—'}${luong(lg)}`:'<span style="color:var(--muted)">—</span>'}
+
+// ---- Upload ----
+let shownRecv=0;
+async function upload(list){
+  const files=Array.from(list||[]);   // lấy hết file ngay lập tức, trước mọi thao tác bất đồng bộ
+  if(!files.length){toast('Không nhận được file nào');return}
+  const fd=new FormData();files.forEach(f=>fd.append('files',f,f.__path||f.name));
+  showRecv({pending:files.length});
+  let r;try{r=await fetch('/api/upload',{method:'POST',body:fd})}catch(e){showRecv({error:'Không gửi được file lên công cụ: '+e});return}
+  if(!r.ok){showRecv({error:await r.text()});return}
+  const j=await r.json();j.sent=j.received;shownRecv=j.id;showRecv(j);refresh();
+}
+// Kéo thả: gom hết file và cả thư mục (duyệt đệ quy) ngay trong sự kiện drop
+async function collectDrop(dt){
+  const entries=[];
+  if(dt.items)for(const it of dt.items){const e=it.webkitGetAsEntry&&it.webkitGetAsEntry();if(e)entries.push(e)}
+  const direct=Array.from(dt.files||[]);
+  if(!entries.length||!entries.some(e=>e.isDirectory))return direct;
+  const out=[];
+  async function walk(e,pre){
+    if(e.isFile){await new Promise(res=>e.file(f=>{f.__path=pre+f.name;out.push(f);res()},()=>res()))}
+    else if(e.isDirectory){const rd=e.createReader();let all=[];
+      for(;;){const b=await new Promise(res=>rd.readEntries(res,()=>res([])));if(!b.length)break;all=all.concat(b)}
+      for(const c of all)await walk(c,pre+e.name+'/')}
+  }
+  for(const e of entries)await walk(e,'');
+  return out;
+}
+function showRecv(j){
+  const b=$('#recv');b.className='recv on';
+  if(j.pending){b.innerHTML=`<div class="rt">Đang nhận ${j.pending} file…</div>`;return}
+  if(j.error){b.className='recv on bad';b.innerHTML=`<div class="rt">Lỗi nhận file</div><div>${esc(j.error)}</div>`;return}
+  const sk=j.skipped||[],up=j.updated||[],zp=j.zips||[];
+  const ok=!sk.length;
+  b.className='recv on'+(sk.length?' warn':'');
+  b.innerHTML=`<button class="x" onclick="$('#recv').className='recv'">×</button>
+    <div class="rt">${ok?'✓':'⚠'} Đã nhận ${j.received}/${j.sent??j.received} file · đang xử lý ${j.added} file Excel${sk.length?` · bỏ qua ${sk.length}`:''}</div>
+    ${zp.length?'<ul class="up">'+zp.map(s=>`<li><b>${esc(s.name)}</b>: ${esc(s.reason)}</li>`).join('')+'</ul>':''}
+    ${sk.length?'<ul>'+sk.map(s=>`<li><b>${esc(s.name)}</b>: ${esc(s.reason)}</li>`).join('')+'</ul>':''}
+    ${up.length?'<ul class="up">'+up.map(s=>`<li><b>${esc(s.name)}</b>: ${esc(s.reason)}</li>`).join('')+'</ul>':''}`;
+}
+const drop=$('#drop');
+['dragenter','dragover'].forEach(e=>document.addEventListener(e,ev=>{ev.preventDefault();if(tab==='today')drop.classList.add('over')}));
+['dragleave','drop'].forEach(e=>document.addEventListener(e,ev=>{ev.preventDefault();if(e==='drop'||ev.target===document.documentElement)drop.classList.remove('over')}));
+document.addEventListener('drop',ev=>{drop.classList.remove('over');const dt=ev.dataTransfer;if(!dt)return;const p=collectDrop(dt);p.then(f=>{if(f.length)upload(f)})});
+$('#pick').addEventListener('change',e=>{upload(e.target.files);e.target.value=''});
+$('#pickdir').addEventListener('change',e=>{const f=Array.from(e.target.files);f.forEach(x=>x.__path=x.webkitRelativePath||x.name);e.target.value='';upload(f.filter(x=>!/^(~\$|\.)/.test(x.name)))});
+
+// ---- Today table ----
+const ROWPAGE=100;let rowLimit=ROWPAGE;
+// chỉ thay những dòng đổi nội dung (không vẽ lại cả bảng mỗi lần cập nhật)
+function reconcile(tb,keys,htmls){
+  const old=Array.from(tb.children);let i=0;
+  for(;i<keys.length;i++){
+    const o=old[i];
+    if(o&&o._k===keys[i]&&o._h===htmls[i])continue;
+    const t=document.createElement('tbody');t.innerHTML=htmls[i];const n=t.firstElementChild;n._k=keys[i];n._h=htmls[i];
+    if(o)tb.replaceChild(n,o);else tb.appendChild(n);
+  }
+  while(tb.children.length>keys.length)tb.removeChild(tb.lastChild);
+}
+function render(){
+  renderProg();
+  const J=state.jobs.filter(j=>!j.hidden), q=$('#q').value.trim().toLowerCase();
+  const nh=state.jobs.length-J.length;$('#showHid').classList.toggle('hidden',!nh);$('#showHid').textContent=`Hiện lại ${nh} lô đã ẩn`;
+  const cnt={all:J.length,run:0,ok:0,chua:0,loi:0};
+  J.forEach(j=>{if(j.loai==='CHO'||j.loai==='DANG')cnt.run++;else if(j.loai==='OK'||j.loai==='DA_QUA')cnt.ok++;else if(j.loai==='CHUA_TKTQ')cnt.chua++;else cnt.loi++});
+  for(const k in cnt)$('#c-'+k).textContent=cnt[k];
+  shownList=list0(J,q);updSel();
+  $('#recheck').disabled=!cnt.chua; $('#recheck').textContent=`Kiểm tra lại lô chưa TKTQ${cnt.chua?' ('+cnt.chua+')':''}`;
+  document.querySelectorAll('.stat').forEach(s=>s.classList.toggle('on',s.dataset.f===filter&&filter!==''));
+  $('#ttitle').textContent=filter?({RUN:'Đang xử lý',OK:'Đã lấy mã vạch',CHUA_TKTQ:'Chưa có TKTQ',LOI:'Lỗi cần kiểm tra'})[filter]:'Danh sách lô';
+  const list=J.filter(j=>{
+    if(filter==='RUN'&&!(j.loai==='CHO'||j.loai==='DANG'))return false;
+    if(filter&&filter!=='RUN'&&j.loai!==filter&&!(filter==='OK'&&j.loai==='DA_QUA')&&!(filter==='LOI'&&j.loai==='LOI_TRANG'))return false;
+    if(q&&!((j.tk.SoTK||'')+' '+(j.tk.TenDN||'')+' '+(j.tk.MST||'')+' '+j.file).toLowerCase().includes(q))return false;
+    return true});
+  if(sortK)list.sort(cmpJob);
+  $('#drop').classList.toggle('compact',J.length>0);
+  $('#empty').classList.toggle('hidden',list.length>0);
+  if(J.length&&!list.length)$('#empty').innerHTML='<b>Không có lô phù hợp</b>Thử bỏ bộ lọc hoặc từ khóa tìm kiếm.';
+  else $('#empty').innerHTML='<b>Chưa có lô nào</b>Kéo thả file Excel tờ khai vào ô phía trên để bắt đầu.';
+  const vis=list.slice(0,rowLimit);
+  const hts=vis.map((j,i)=>{
+    const busy=j.loai==='CHO'||j.loai==='DANG', t=j.tk, issel=sel.has(t.SoTK)&&t.SoTK;
+    const mini=[(t.NgayDK||'').slice(0,10),t.SoKien,t.TrongLuong].filter(Boolean).join(' · ');
+    const prim=j.pdf?`<button class="ibtn" onclick="post('/api/open?what=pdf&id=${j.id}')">Mở PDF</button>`
+      :j.choIn?`<button class="ibtn dl" onclick="post('/api/reprint?id=${j.id}')">In lại PDF gốc</button>`
+      :busy?`<button class="ibtn" disabled>Đang chạy…</button>`
+      :`<button class="ibtn" onclick="recheckOne(${j.id})">Kiểm tra lại</button>`;
+    return `<tr class="r${j.moi?' moi':''}${issel?' sel':''}" data-l="${j.loai}">
+      <td style="color:var(--muted);white-space:nowrap"><input type="checkbox" ${t.SoTK?'':'disabled'} ${issel?'checked':''} onchange="selChg('${esc(t.SoTK)}',this.checked)" aria-label="Chọn lô ${esc(t.SoTK)}"> <span class="rn"></span></td>
+      <td><div class="sotk mono">${esc(t.SoTK)||'—'}${j.moi?'<span class="newtag">MỚI</span>':''}</div>${j.soGoc&&j.soGoc!==t.SoTK?`<div class="sub" style="color:#b45309;font-weight:600" title="Số tờ khai đã đổi đuôi do sửa hoặc chuyển kiểm">Số trong file: ${esc(j.soGoc)}</div>`:''}<div class="sub" title="${esc(j.file)}">${esc(j.file)}</div></td>
+      <td>${esc((t.NgayDK||'').slice(0,10))||'—'}</td>
+      <td class="dn"><div>${esc(t.TenDN)||'—'}</div><div class="sub">${t.MST?'MST '+esc(t.MST):''}${j.maHQ?' · HQ '+esc(j.maHQ):''}</div><div class="mini">${esc(mini)}</div></td>
+      <td>${tq(j.trangThai,j.luong)}</td>
+      <td class="num">${esc(t.SoKien)||'—'}</td>
+      <td class="num">${esc(t.TrongLuong)||'—'}</td>
+      <td>${badge(j.loai)}${j.nguon?`<div class="sub">Nguồn: ${esc(j.nguon)}</div>`:''}<div class="note">${busy?'':esc(j.chiTiet)}</div>${j.loai==='LOI'?hintFor(j)+fixForm(j):''}</td>
+      <td><div class="acts">${prim}<button class="ibtn more" aria-label="Thêm thao tác" title="Thêm thao tác" onclick="rowMenu(event,${j.id})">⋯</button></div></td></tr>`});
+  reconcile($('#rows'),vis.map(j=>j.id),hts);
+  $('#rows').style.counterReset='n '+(list.length+1);
+  const mb=$('#moreRows');mb.classList.toggle('hidden',list.length<=rowLimit);mb.textContent=`Hiện thêm ${Math.min(ROWPAGE,list.length-rowLimit)} lô (đang hiện ${Math.min(rowLimit,list.length)}/${list.length})`;
+  const b=$('#banner'); b.textContent=state.warn||''; b.style.display=state.warn?'block':'none';
+  if(state.recv&&state.recv.id!==shownRecv){shownRecv=state.recv.id;showRecv(state.recv)}
+  const st=state.site||{ok:true}, sb=$('#sitebar');
+  sb.className='sitebar'+(st.ok?'':(st.kind==='cautruc'?' change':' down'));
+  if(!st.ok){
+    $('#sitetitle').textContent=st.kind==='cautruc'?'Trang taichinhcong.com đã thay đổi cấu trúc':'Không truy cập được trang taichinhcong.com';
+    $('#sitemsg').textContent=st.msg+' Đây là lỗi của trang web, không phải do tờ khai. '+(st.kind==='cautruc'?'Hãy báo người làm công cụ. ':'Công cụ tự thử lại mỗi 2 phút và tự tra lại các lô bị ảnh hưởng. ')+'(Từ '+(st.since||'?')+', kiểm tra lần cuối '+(st.checked||'?')+')';
+  }
+  const chip=$('#sitechip'); chip.className='chip'+(st.ok?'':' bad'); chip.textContent=st.ok?'● taichinhcong.com hoạt động':'● taichinhcong.com lỗi';
+  const moi=J.filter(j=>j.moi);
+  $('#newbar').classList.toggle('on',moi.length>0);
+  $('#newmsg').textContent=moi.length?`🎉 ${moi.length} lô vừa thông quan và đã tự lấy mã vạch: ${moi.map(j=>j.tk.SoTK).join(', ')}`:'';
+  if(moi.length>lastMoi)toast(`${moi.length-lastMoi} lô vừa thông quan, đã lấy mã vạch`);
+  lastMoi=moi.length;
+  if(document.activeElement!==$('#autoMin'))$('#autoMin').value=state.minutes||30;
+  $('#autoOn').checked=!!state.autoOn;$('#notOn').checked=!!state.notify;$('#sndOn').checked=!!state.sound;$('#pusOn').checked=state.pus!==false;$('#sndOn').disabled=!state.notify;
+  $('#autoNext').textContent=state.autoOn?`Lần kiểm tra tới: ${state.next}`:'';
+  const ft=`<span>Mã vạch PDF: <code>${esc(state.outDir)}</code></span><span>Lịch sử: <code>${esc(state.histPath)}</code></span><span>Thả file vào: <code>${esc(state.inDir)}</code></span>`;
+  if($('#foot')._h!==ft){$('#foot')._h=ft;$('#foot').innerHTML=ft}
+}
+function fixForm(j){
+  const v=k=>(fixDraft[j.id]||{})[k]??'';
+  return `<div class="fix"><input placeholder="Mã số thuế" value="${esc(v('mst')||j.tk.MST||'')}" oninput="draft(${j.id},'mst',this.value)" onkeydown="if(event.key==='Enter')fix(${j.id})">
+    <input placeholder="Mã HQ (vd 28NJ)" class="hq" value="${esc(v('hq')||j.maHQ||'')}" oninput="draft(${j.id},'hq',this.value)" onkeydown="if(event.key==='Enter')fix(${j.id})">
+    <button class="ibtn" onclick="fix(${j.id})">Tra lại</button></div>`}
+const fixDraft={};
+function draft(id,k,v){(fixDraft[id]=fixDraft[id]||{})[k]=v;editing=Date.now()}
+let editing=0;
+async function fix(id){const d=fixDraft[id]||{};
+  const r=await fetch(`/api/fix?id=${id}&mst=${encodeURIComponent(d.mst||'')}&hq=${encodeURIComponent(d.hq||'')}`,{method:'POST'});
+  if(!r.ok){toast(await r.text());return} delete fixDraft[id];editing=0;toast('Đang tra lại…');refresh()}
+document.querySelectorAll('.stat').forEach(s=>s.onclick=()=>{filter=(filter===s.dataset.f)?'':s.dataset.f;render()});
+let qT=0;$('#q').oninput=()=>{clearTimeout(qT);qT=setTimeout(()=>{rowLimit=ROWPAGE;render()},150)};
+async function recheckAll(){const r=await post('/api/recheck');if(r)toast(`Đang kiểm tra lại ${r.queued} lô…`);refresh()}
+async function recheckOne(id){await post('/api/recheck?id='+id);refresh()}
+function hideUpto(){const v=$('#hdays').value;$('#hdate').classList.toggle('hidden',v!=='d');
+  if(v==='d')return $('#hdate').value;const d=new Date();d.setDate(d.getDate()-Number(v));return iso(d)}
+function toggleHide(){const b=$('#hidebar');b.style.display=b.style.display==='none'?'flex':'none';if(b.style.display==='flex')hidePrev()}
+async function hidePrev(){const u=hideUpto();if(!u){$('#hidecnt').textContent='Chọn ngày';$('#hideok').disabled=true;return}
+  const r=await post('/api/hide?preview=1&upto='+u);const n=r?r.count:0;$('#hidecnt').textContent=`Sẽ ẩn ${n} lô`;$('#hideok').disabled=!n}
+async function hideGo(){const r=await post('/api/hide?upto='+hideUpto());if(r){toast(`Đã ẩn ${r.count} lô`);$('#hidebar').style.display='none'}refresh()}
+async function showHidden(){const r=await post('/api/hide?show=1');if(r)toast(`Đã hiện lại ${r.count} lô`);refresh()}
+function delQuery(){const v=$('#ddays').value;$('#ddate').classList.toggle('hidden',v!=='d');
+  let p='';
+  if(v==='sel'){const l=[...sel];if(!l.length)return null;p='so='+encodeURIComponent(l.join(','))}
+  else{let u;if(v==='d')u=$('#ddate').value;else{const d=new Date();d.setDate(d.getDate()-Number(v));u=iso(d)}if(!u)return null;p='upto='+u}
+  return p+($('#delPdf').checked?'&pdf=1':'')+($('#delHist').checked?'&hist=1':'')}
+function toggleDel(){const b=$('#delbar');b.style.display=b.style.display==='none'?'flex':'none';if(b.style.display==='flex')delPrev()}
+async function delPrev(){const q=delQuery();const ok=$('#delok');ok._arm=0;ok.textContent='Xóa';
+  if(!q){$('#delcnt').textContent=$('#ddays').value==='sel'?'Chưa tích lô nào':'Chọn ngày';ok.disabled=true;return}
+  const r=await post('/api/delete?preview=1&'+q);if(!r)return;
+  let t=`Sẽ xóa ${r.count} lô`;if($('#delPdf').checked)t+=`, ${r.pdf} file PDF`;if(r.pdfKeep)t+=` (giữ ${r.pdfKeep} PDF vì lô khác còn dùng)`;if(r.busy)t+=` · bỏ qua ${r.busy} lô đang xử lý`;
+  $('#delcnt').textContent=t;ok.disabled=!r.count}
+async function delGo(){const q=delQuery();if(!q)return;
+  const r0=await post('/api/delete?preview=1&'+q);if(!r0||!r0.count){return}
+  let m=`Xóa ${r0.count} lô`;if($('#delPdf').checked)m+=` và ${r0.pdf} file PDF mã vạch`;if($('#delHist').checked)m+=', cùng dòng tương ứng trong file lịch sử Excel';
+  const b=$('#delok');
+  if(!b._arm){b._arm=1;b.textContent='Bấm lại để XÓA THẬT';$('#delcnt').textContent=m+' — không hoàn tác';clearTimeout(b._t);b._t=setTimeout(()=>{b._arm=0;b.textContent='Xóa';delPrev()},7000);return}
+  b._arm=0;b.textContent='Xóa';clearTimeout(b._t);
+  const r=await post('/api/delete?'+q);if(!r)return;
+  let t=`Đã xóa ${r.count} lô, ${r.pdf} file PDF`;if($('#delHist').checked)t+=`, ${r.histRows} dòng lịch sử`;
+  if(r.pdfFail&&r.pdfFail.length)t+=`. Không xóa được ${r.pdfFail.length} PDF (đang mở?): ${r.pdfFail.slice(0,3).join(', ')}`;
+  if(r.histFail)t+='. Lịch sử: '+r.histFail;
+  toast(t,9000);sel.clear();$('#delbar').style.display='none';refresh()}
+async function clearDone(){await post('/api/clear');refresh()}
+
+
+// ---- Sắp xếp, menu, giao diện sáng/tối, phím tắt ----
+let sortK='',sortD=1;
+const LOAI_RANK={LOI:0,LOI_TRANG:0,CHUA_TKTQ:1,CHO:2,DANG:2,DA_QUA:3,OK:4};
+const num=v=>{const m=String(v||'').replace(/\./g,'').replace(',','.').match(/-?[\d.]+/);return m?parseFloat(m[0]):0};
+const dkey=j=>{const p=((j.tk.NgayDK||'').slice(0,10)).split('/');return p.length===3?p[2]+p[1]+p[0]:''};
+function cmpJob(a,b){
+  let x,y;
+  switch(sortK){
+    case 'so':x=a.tk.SoTK||'';y=b.tk.SoTK||'';break;
+    case 'ngay':x=dkey(a);y=dkey(b);break;
+    case 'dn':x=(a.tk.TenDN||'').toLowerCase();y=(b.tk.TenDN||'').toLowerCase();break;
+    case 'tq':x=(a.trangThai||'')+(a.luong||'');y=(b.trangThai||'')+(b.luong||'');break;
+    case 'kien':x=num(a.tk.SoKien);y=num(b.tk.SoKien);break;
+    case 'tl':x=num(a.tk.TrongLuong);y=num(b.tk.TrongLuong);break;
+    case 'kq':x=LOAI_RANK[a.loai]??9;y=LOAI_RANK[b.loai]??9;break;
+    default:return 0}
+  return (x<y?-1:x>y?1:0)*sortD}
+document.querySelectorAll('#thead th.s').forEach(th=>th.onclick=()=>{
+  const k=th.dataset.k;if(sortK===k){if(sortD===1)sortD=-1;else{sortK='';sortD=1}}else{sortK=k;sortD=1}
+  document.querySelectorAll('#thead th.s').forEach(x=>{x.dataset.d=x.dataset.k===sortK?String(sortD):''});render()});
+function hintFor(j){const c=j.chiTiet||'';let h='';
+  if(/mã số thuế|MST/i.test(c))h='Nhập đúng mã số thuế vào ô bên dưới rồi bấm Tra lại.';
+  else if(/mã HQ|không tồn tại/i.test(c))h='Nhập mã hải quan đúng (vd 28NJ) vào ô bên dưới rồi bấm Tra lại.';
+  else if(j.choIn)h='Mã vạch đã lấy được. Bấm "In lại PDF gốc" để in lại.';
+  return h?`<div class="hint">→ ${esc(h)}</div>`:''}
+function closeMenus(){document.querySelectorAll('.menu.open').forEach(m=>m.classList.remove('open'));$('#rmenu').classList.remove('on')}
+function toggleMenu(id,ev){ev&&ev.stopPropagation();const m=$('#'+id),on=!m.classList.contains('open');closeMenus();if(on)m.classList.add('open')}
+document.addEventListener('click',e=>{if(!e.target.closest('.menu')&&!e.target.closest('#rmenu')&&!e.target.closest('.more'))closeMenus()});
+function rowMenu(ev,id){
+  ev.stopPropagation();const m=$('#rmenu');if(m.classList.contains('on')&&m._id===id){closeMenus();return}
+  const j=state.jobs.find(x=>x.id===id);if(!j)return;const busy=j.loai==='CHO'||j.loai==='DANG',so=esc(j.tk.SoTK);
+  m._id=id;
+  m.innerHTML=`<button ${j.pdf?'':'disabled'} onclick="closeMenus();post('/api/open?what=pdf&id=${id}')">Mở PDF</button>
+   <button ${j.pdf?'':'disabled'} onclick="closeMenus();post('/api/open?what=folder&id=${id}')">Mở thư mục chứa PDF</button>
+   <button ${j.pdf?'':'disabled'} onclick="closeMenus();saveOne('${so}')">⬇ Tải về…</button>
+   ${j.choIn?`<button onclick="closeMenus();post('/api/reprint?id=${id}')">In lại PDF gốc</button>`:''}
+   <hr><button ${busy?'disabled':''} onclick="closeMenus();recheckOne(${id})">Kiểm tra lại</button>
+   <button onclick="closeMenus();hideSo('${so}')">Ẩn lô này</button>
+   <button class="dng" onclick="closeMenus();delSo('${so}')">🗑 Xóa lô này…</button>`;
+  const r=ev.currentTarget.getBoundingClientRect();m.classList.add('on');
+  const w=m.offsetWidth,h=m.offsetHeight;
+  m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';
+  m.style.top=(r.bottom+6+h>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px';
+}
+async function hideSo(so){const r=await post('/api/hide?so='+encodeURIComponent(so));if(r)toast(`Đã ẩn ${r.count} lô (bấm "Dọn dẹp ▾ → Hiện lại" để xem lại)`);sel.delete(so);refresh()}
+function delSo(so){sel.clear();sel.add(so);render();$('#delbar').style.display='flex';$('#ddays').value='sel';delPrev();$('#delbar').scrollIntoView({block:'nearest'})}
+function selJobs(){return shownList.filter(j=>j.tk.SoTK&&sel.has(j.tk.SoTK))}
+async function recheckSel(){const l=selJobs().filter(j=>j.loai!=='CHO'&&j.loai!=='DANG');if(!l.length){toast('Không có lô nào kiểm tra lại được');return}
+  for(const j of l)await post('/api/recheck?id='+j.id);toast(`Đang kiểm tra lại ${l.length} lô…`);sel.clear();refresh()}
+async function hideSel(){const l=selJobs();if(!l.length)return;const r=await post('/api/hide?so='+encodeURIComponent(l.map(j=>j.tk.SoTK).join(',')));if(r)toast(`Đã ẩn ${r.count} lô`);sel.clear();refresh()}
+function delSel(){const l=selJobs();if(!l.length)return;$('#delbar').style.display='flex';$('#ddays').value='sel';delPrev();$('#delbar').scrollIntoView({block:'nearest'})}
+function clearSel(){sel.clear();render()}
+function renderFab(){
+  const l=selJobs(),n=l.length,withPdf=l.filter(j=>j.pdf).length,f=$('#fab');
+  f.classList.toggle('on',n>0&&tab==='today');
+  if(!n){f.innerHTML='';f._h='';return}
+  const h=`${n}|${withPdf}`;if(f._h===h)return;f._h=h;
+  f.innerHTML=`<b>Đã chọn ${n} lô</b>
+    <button class="btn dl" ${withPdf?'':'disabled'} onclick="saveMany(true)">⬇ Tải PDF (${withPdf})</button>
+    <button class="btn" onclick="recheckSel()">Kiểm tra lại</button>
+    <button class="btn" onclick="hideSel()">Ẩn</button>
+    <button class="btn" style="color:var(--err)" onclick="delSel()">🗑 Xóa</button>
+    <button class="btn" onclick="clearSel()" title="Bỏ chọn (Esc)">Bỏ chọn</button>`}
+function applyTheme(t){const r=document.documentElement;if(t)r.dataset.theme=t;else delete r.dataset.theme}
+function curDark(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches}
+function toggleTheme(){const t=curDark()?'light':'dark';applyTheme(t);try{localStorage.setItem('mv_theme',t)}catch(e){}}
+try{const t=localStorage.getItem('mv_theme');if(t)applyTheme(t)}catch(e){}
+document.addEventListener('keydown',e=>{
+  const tg=e.target,typing=tg&&(tg.tagName==='INPUT'||tg.tagName==='SELECT'||tg.tagName==='TEXTAREA');
+  if(e.key==='Escape'){closeMenus();if(typing)tg.blur();else if(sel.size)clearSel();return}
+  if(typing||e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key.toLowerCase();
+  if(e.key==='/'){e.preventDefault();$('#q').focus()}
+  else if(k==='o'){$('#pick').click()}
+  else if(k==='r'){if(!$('#recheck').disabled)recheckAll()}
+  else if(k==='t'){toggleTheme()}
+  else if(e.key==='Delete'){if(sel.size)delSel()}
+  else if(k==='a'&&tab==='today'){selAllChg(true)}
+});
+
+let sig='', lastMoi=0;
+async function saveAuto(){const m=$('#autoMin').value;const r=await fetch(`/api/settings?auto=${$('#autoOn').checked?1:0}&minutes=${encodeURIComponent(m)}`,{method:'POST'});
+  if(!r.ok)toast(await r.text());else toast($('#autoOn').checked?`Đã bật tự kiểm tra mỗi ${m} phút`:'Đã tắt tự kiểm tra');refresh()}
+async function siteCheck(){toast('Đang kiểm tra trang…');const r=await post('/api/sitecheck');if(r)toast(r.ok?'Trang hoạt động bình thường':'Trang vẫn đang lỗi');refresh()}
+async function saveNot(){const r=await fetch(`/api/settings?notify=${$('#notOn').checked?1:0}&sound=${$('#sndOn').checked?1:0}&pus=${$('#pusOn').checked?1:0}`,{method:'POST'});if(!r.ok)toast(await r.text());else toast($('#notOn').checked?'Đã bật thông báo':'Đã tắt thông báo');refresh()}
+async function pusTest(){toast('Đang thử trang pus…');const r=await post('/api/pustest');if(r)toast(r.msg,9000)}
+async function seen(){await post('/api/seen');refresh()}
+let stHash='',refT=0,refBusy=false;
+function isBusy(){const p=state.progress;return !!((p&&p.running)||(state.recv&&state.recv.pending)||state.jobs.some(j=>j.loai==='CHO'||j.loai==='DANG'))}
+async function refresh(){
+  clearTimeout(refT);
+  try{
+    const r=await fetch('/api/state?h='+stHash,{cache:'no-store'});const s=await r.json();
+    const typing=document.activeElement&&document.activeElement.closest&&document.activeElement.tagName==='INPUT'&&document.activeElement.closest('.fix');
+    if(!s.same&&!typing){stHash=r.headers.get('X-Hash')||'';state=s;render()}
+  }catch(e){}
+  // thưa dần khi rảnh hoặc khi cửa sổ ẩn: đỡ tốn CPU/RAM
+  refT=setTimeout(refresh,document.hidden?10000:(isBusy()?1000:3000));
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+refresh();
+
+// ---- Tải PDF về máy (chọn nơi lưu) ----
+async function getPDF(so){const r=await fetch('/api/pdf?so='+encodeURIComponent(so),{cache:'no-store'});if(!r.ok)throw new Error(await r.text());return r.blob()}
+function legacyDownload(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+async function saveOne(so){await saveTo([so],false,'one')}
+// Lưu PDF: chính app (phía Windows) mở hộp chọn thư mục và ghi file, không dùng hộp thoại của trình duyệt.
+let lastSaved=null;
+// Bấm tải: mở thẳng hộp chọn thư mục của Windows (mở sẵn thư mục lần trước), rồi lưu
+function saveTo(sos,zip,kind){return doSave(sos,zip,kind||(sos.length===1&&!zip?'one':zip?'zip':'sel'))}
+async function doSave(sos,zip,kind){
+  toast('Hộp chọn thư mục sẽ hiện lên. Nếu chưa thấy, hãy tìm cửa sổ chọn thư mục trên thanh taskbar…',6000);
+  try{
+    const r=await fetch('/api/saveto?zip='+(zip?1:0)+'&kind='+kind+'&so='+sos.join(','),{method:'POST'});
+    if(!r.ok)throw new Error(await r.text());
+    const j=await r.json();
+    if(j.cancel){toast(j.msg);return}
+    showSaved(j);
+  }catch(e){
+    toast('Không lưu được bằng app ('+(e.message||e)+'). Đang tải qua trình duyệt…',6000);let n=0;
+    for(const so of sos){try{legacyDownload(await getPDF(so),so+'.pdf');n++;await new Promise(r=>setTimeout(r,350))}catch(x){}}
+    toast(`Đã gửi tải ${n}/${sos.length} file PDF (vào thư mục Tải xuống)`,10000)}
+}
+function showSaved(j){
+  lastSaved=j;const b=$('#savebar');b.style.display='flex';b.classList.toggle('bad',!j.ok);
+  $('#savemsg').textContent=j.msg||'';$('#saveopen').style.display=j.dir?'':'none';
+}
+const sel=new Set();let shownList=[];
+function list0(J,q){return J.filter(j=>{
+  if(filter==='RUN'&&!(j.loai==='CHO'||j.loai==='DANG'))return false;
+  if(filter&&filter!=='RUN'&&j.loai!==filter&&!(filter==='OK'&&j.loai==='DA_QUA')&&!(filter==='LOI'&&j.loai==='LOI_TRANG'))return false;
+  if(q&&!((j.tk.SoTK||'')+' '+(j.tk.TenDN||'')+' '+(j.tk.MST||'')+' '+j.file).toLowerCase().includes(q))return false;
+  return true})}
+function updSel(){
+  const withPdf=shownList.filter(j=>j.pdf&&j.tk.SoTK);
+  for(const s of Array.from(sel))if(!(state.jobs||[]).some(j=>j.tk.SoTK===s&&!j.hidden))sel.delete(s);
+  const selable=shownList.filter(j=>j.tk.SoTK), nAll=selable.filter(j=>sel.has(j.tk.SoTK)).length;
+  const n=withPdf.filter(j=>sel.has(j.tk.SoTK)).length;
+  $('#saveSel').textContent='⬇ Đã chọn'+(n?' ('+n+')':'');$('#saveSel').disabled=!n;
+  $('#saveAll').textContent='⬇ Toàn bộ ('+withPdf.length+')';$('#saveAll').disabled=!withPdf.length;
+  const sa=$('#selAll');if(sa){sa.checked=selable.length>0&&nAll===selable.length;sa.indeterminate=nAll>0&&nAll<selable.length}
+  renderFab();
+}
+function selChg(so,on){if(on)sel.add(so);else sel.delete(so);render()}
+function selAllChg(on){shownList.forEach(j=>{if(j.tk.SoTK){if(on)sel.add(j.tk.SoTK);else sel.delete(j.tk.SoTK)}});render()}
+async function saveMany(onlySel){
+  const withPdf=shownList.filter(j=>j.pdf&&j.tk.SoTK);
+  const list=onlySel?withPdf.filter(j=>sel.has(j.tk.SoTK)):withPdf;
+  if(!list.length){toast('Chưa có PDF nào để tải');return}
+  await saveTo(list.map(j=>j.tk.SoTK),$('#asZip').checked,$('#asZip').checked?'zip':(onlySel?'sel':'all'));
+}
+function toggleSet(){const p=$('#setpanel'),on=p.style.display==='none';p.style.display=on?'grid':'none';$('#setBtn').classList.toggle('primary',on);try{localStorage.setItem('mv_set',on?'1':'0')}catch(e){}}
+try{if(localStorage.getItem('mv_set')==='1')setTimeout(toggleSet,0)}catch(e){}
+async function pdfTest(){toast('Đang thử in PDF gốc bằng Edge/Chrome… (vài giây)',20000);const r=await post('/api/pdftest');if(r)toast(r.msg+(r.browsers&&r.browsers.length?' Trình duyệt tìm thấy: '+r.browsers.length:''),15000)}
+
+// ---- History ----
+let hist={rows:[]};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function quick(n){const t=new Date();if(n<0){$('#hfrom').value='';$('#hto').value=''}else{const f=new Date();f.setDate(t.getDate()-n);$('#hfrom').value=iso(f);$('#hto').value=iso(t)}loadHist()}
+let hTimer=0,hHash='',histLimit=200;
+async function loadHist(reset){
+  if(reset!==false){hHash='';histLimit=200}
+  const p=new URLSearchParams({from:$('#hfrom').value,to:$('#hto').value,status:$('#hst').value,q:$('#hq').value.trim()});
+  try{const r=await fetch('/api/history?'+p+'&h='+hHash,{cache:'no-store'});const j=await r.json();if(j.same)return;hHash=r.headers.get('X-Hash')||'';hist=j}catch(e){toast('Không đọc được lịch sử');return}
+  renderHist();
+}
+function renderHist(){
+  const L={'Đã lấy mã vạch':'OK','Chưa có TKTQ':'CHUA_TKTQ','Đã qua KVGS':'DA_QUA','Lỗi trang web':'LOI_TRANG'};
+  const rows=hist.rows||[];
+  const c={OK:0,CHUA_TKTQ:0,LOI:0};rows.forEach(r=>{const k=L[r['Kết quả']]||'LOI';c[k==='DA_QUA'?'OK':(k==='LOI_TRANG'?'LOI':k)]++});
+  $('#hsum').textContent=rows.length?`${rows.length}${hist.truncated?'+':''} lô · ${c.OK} đã lấy · ${c.CHUA_TKTQ} chưa TKTQ · ${c.LOI} lỗi`:'';
+  $('#hempty').classList.toggle('hidden',rows.length>0);
+  $('#hmore').classList.toggle('hidden',rows.length<=histLimit);$('#hmore').textContent=`Hiện thêm ${Math.min(200,rows.length-histLimit)} dòng (đang hiện ${Math.min(histLimit,rows.length)}/${rows.length})`;
+  $('#hrows').innerHTML=rows.slice(0,histLimit).map(r=>{const l=L[r['Kết quả']]||'LOI';return `<tr class="r" data-l="${l}">
+    <td style="white-space:nowrap;color:var(--muted)">${esc(r['Ngày xử lý'])}</td>
+    <td><div class="sotk mono">${esc(r['Số tờ khai'])}</div><div class="sub">${esc(r['File Excel gốc'])}</div></td>
+    <td>${esc((r['Ngày TK']||'').slice(0,10))}</td>
+    <td class="dn"><div>${esc(r['Doanh nghiệp'])}</div><div class="sub">MST ${esc(r['MST'])}${r['Mã HQ']?' · HQ '+esc(r['Mã HQ']):''}</div></td>
+    <td>${tq(r['Trạng thái TK'],r['Luồng'])}</td>
+    <td class="num">${esc(r['Số kiện'])}</td><td class="num">${esc(r['Trọng lượng'])}</td>
+    <td>${badge(l)}<div class="note">${esc(r['Ghi chú'])}</div><div class="sub">${esc(r['Cập nhật lúc'])}</div></td>
+    <td><div class="acts"><button class="ibtn" ${r['File PDF']?'':'disabled'} onclick="post('/api/open?what=pdf&so=${encodeURIComponent(r['Số tờ khai'])}')">Mở PDF</button>
+      <button class="ibtn dl" ${r['File PDF']?'':'disabled'} onclick="saveOne('${esc(r['Số tờ khai'])}')">⬇ Tải về</button></div></td></tr>`}).join('');
+}
+['hfrom','hto','hst'].forEach(i=>$('#'+i).onchange=()=>loadHist());
+$('#hq').oninput=()=>{clearTimeout(hTimer);hTimer=setTimeout(()=>loadHist(),250)};
+
+// ---- Nhật ký ----
+let logSig='',logHash='';
+async function loadLog(){
+  const p=new URLSearchParams({kind:$('#lkind').value,q:$('#lq').value.trim()});
+  try{const r=await fetch('/api/log?'+p+'&h='+logHash,{cache:'no-store'});const j=await r.json();if(j.same)return;logHash=r.headers.get('X-Hash')||'';const ns=JSON.stringify(j.events);
+    $('#lsum').textContent=`${j.events.length} dòng gần nhất · file ${j.file}`;
+    if(ns===logSig)return;logSig=ns;
+    $('#logbox').innerHTML=j.events.length?j.events.map(e=>`<div class="lg"><span class="t">${esc(e.time)}</span><span class="k k-${esc(e.kind)}">${esc(KL[e.kind]||e.kind)}</span><span>${esc(e.msg)}</span></div>`).join(''):'<div class="empty"><b>Chưa có hoạt động</b></div>'}catch(e){}
+}
+const KL={nhan:'Nhận file',ok:'Lấy mã vạch',chua:'Chưa TKTQ',qua:'Đã qua KVGS',loi:'Lỗi lô',trang:'Lỗi trang web',tudong:'Tự kiểm tra',he:'Hệ thống'};
+$('#lkind').onchange=()=>{logSig='';logHash='';loadLog()};let lqT=0;$('#lq').oninput=()=>{clearTimeout(lqT);lqT=setTimeout(()=>{logSig='';logHash='';loadLog()},200)};
+setInterval(()=>{if(document.hidden)return;if(tab==='log')loadLog();if(tab==='hist')loadHist(false)},5000);
+
+// ---- Thanh tiến độ ----
+let progHid=false;
+function renderProg(){
+  const p=state.progress||{total:0,done:0,running:false},el=$('#prog');
+  if(p.running)progHid=false;
+  const show=p.total>=1&&!progHid;
+  el.classList.toggle('on',!!show);el.classList.toggle('fin',!p.running);
+  if(!show)return;
+  $('#progt').textContent=p.running?`Đang xử lý: đã xong ${p.done}/${p.total} lô`:`✓ Đã xong ${p.done}/${p.total} lô`;
+  $('#progeta').textContent=p.running&&p.eta>=0?`còn khoảng ${p.eta>=60?Math.ceil(p.eta/60)+' phút':p.eta+' giây'}`:'';
+  $('#progbar').style.width=Math.round(100*p.done/Math.max(1,p.total))+'%';
+}
+
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  tab=t.dataset.tab;document.body.dataset.tab=tab;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
+  ['today','hist','log'].forEach(n=>$('#tab-'+n).classList.toggle('hidden',tab!==n));
+  if(tab==='hist'){if(!$('#hfrom').value&&!$('#hto').value&&!hist.rows.length)quick(6);else loadHist()}
+  if(tab==='log'){logSig='';loadLog()}
+});
+window.addEventListener('pagehide',()=>navigator.sendBeacon('/api/bye'));
+</script>
+</body>
+</html>
