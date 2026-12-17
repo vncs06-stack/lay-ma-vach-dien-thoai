@@ -334,36 +334,79 @@ function sniffName(b, i) {
   if (b[0] === 0xff && b[1] === 0xfe || b[0] === 0xfe && b[1] === 0xff) return n + '.xml'; // XML UTF-16
   return null; // không phải Excel/PDF/XML/zip/7z
 }
+// Giải base64 chịu được: xuống dòng/khoảng trắng bất kỳ, base64 url-safe, thiếu dấu =, tiền tố data:.
+function b64bytes(str) {
+  let b = str.replace(/^data:[^,]*,/, '').replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+  if (!b || /[^A-Za-z0-9+/=]/.test(b)) return null;
+  b = b.replace(/=+$/, '');
+  if (b.length % 4 === 1) b = b.slice(0, -1); // bị cắt giữa chừng: bỏ ký tự lẻ để còn báo "chép thiếu"
+  b += '='.repeat((4 - (b.length % 4)) % 4);
+  let bin; try { bin = atob(b); } catch (e) { return null; }
+  const u = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k);
+  return u;
+}
+function zipComplete(u) { // file zip/xlsx đầy đủ phải có "PK\x05\x06" (mục lục cuối file)
+  for (let i = u.length - 22; i >= Math.max(0, u.length - 66000); i--) if (u[i] === 0x50 && u[i + 1] === 0x4b && u[i + 2] === 0x05 && u[i + 3] === 0x06) return true;
+  return false;
+}
+const asText = (u) => new TextDecoder('utf-8').decode(u.subarray(0, 600)).replace(/^\uFEFF/, '').trim();
+// Trả về {files, links, bad}: files hợp lệ; links = đường link (Zalo có thể chia sẻ link thay vì file); bad = mô tả phần không dùng được.
 function decodeClip(text) {
-  // mỗi file một dòng base64; nếu phím tắt để xuống dòng mỗi 76 ký tự thì ghép lại cho đến dòng ngắn hơn
-  const lines = text.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+  const out = { files: [], links: [], bad: [] };
+  const take = (u, i) => {
+    const t = asText(u);
+    if (/^https?:\/\/\S+$/.test(t)) { out.links.push(t); return true; }
+    const nm = sniffName(u, i);
+    if (!nm) return false;
+    if (u[0] === 0x50 && u[1] === 0x4b && !zipComplete(u)) { out.bad.push(`file bị chép thiếu, chỉ nhận được ${Math.round(u.length / 1024)} KB (file gốc lớn hơn)`); return true; }
+    out.files.push(new File([u], nm));
+    return true;
+  };
+  const raw = (text || '').trim();
+  if (/^https?:\/\/\S+$/.test(raw)) { out.links.push(raw); return out; }
+  // 1) cả bộ nhớ tạm là một file (bỏ mọi xuống dòng)
+  const whole = b64bytes(raw);
+  if (whole && whole.length > 60 && take(whole, 0)) return out;
+  // 2) nhiều file: mỗi file một dòng (hoặc nhóm dòng 64/76 ký tự)
+  const lines = raw.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
   const chunks = []; let cur = '';
   for (const ln of lines) { cur += ln; if (ln.length !== 76 && ln.length !== 64) { chunks.push(cur); cur = ''; } }
   if (cur) chunks.push(cur);
-  const files = [];
   chunks.forEach((c, i) => {
-    const b64 = c.replace(/^data:[^,]*,/, '').replace(/[^A-Za-z0-9+/=_-]/g, '').replace(/-/g, '+').replace(/_/g, '/');
-    if (b64.length < 100 || /[^A-Za-z0-9+/=]/.test(c.replace(/^data:[^,]*,/, '').replace(/\s/g, ''))) return;
-    let bin; try { bin = atob(b64); } catch (e) { return; }
-    const u = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k);
-    const nm = sniffName(u, i);
-    if (nm) files.push(new File([u], nm));
+    const u = b64bytes(c);
+    if (!u || u.length < 60) { if (c.length > 20) out.bad.push(`dòng ${i + 1} không phải base64`); return; }
+    if (!take(u, i)) out.bad.push(`phần ${i + 1} không phải Excel/PDF/XML/zip (bắt đầu bằng "${Array.from(u.subarray(0, 4)).map((x) => x.toString(16).padStart(2, '0')).join(' ')}")`);
   });
-  return files;
+  return out;
+}
+// Zalo có thể chia sẻ đường link tải file: tải qua trạm chuyển tiếp của app
+async function fetchLink(u, i) {
+  const r = await fetch('dl?u=' + encodeURIComponent(u));
+  if (!r.ok) throw new Error((await r.text()).slice(0, 120) || ('mã ' + r.status));
+  const b = new Uint8Array(await r.arrayBuffer());
+  let nm = decodeURIComponent((u.split('?')[0].split('/').pop() || ''));
+  if (!/\.(xlsx|xlsm|xls|pdf|xml|zip|7z)$/i.test(nm)) nm = sniffName(b, i);
+  if (!nm) throw new Error('file tải về không phải tờ khai');
+  return new File([b], nm);
 }
 $('#btnPaste').addEventListener('click', async () => {
   let t = '';
   try { t = await navigator.clipboard.readText(); } catch (e) { toast('iPhone chưa cho đọc bộ nhớ tạm, hãy bấm "Dán" khi iPhone hỏi'); return; }
-  const files = decodeClip(t || '');
-  if (!files.length) {
-    const tt = (t || '').trim();
+  const tt = (t || '').trim();
+  const r = decodeClip(tt);
+  for (let i = 0; i < r.links.length; i++) {
+    try { r.files.push(await fetchLink(r.links[i], i)); } catch (e) { r.bad.push('không tải được link ' + r.links[i].slice(0, 60) + ': ' + e.message); }
+  }
+  if (!r.files.length) {
     let msg;
     if (!tt) msg = 'Bộ nhớ tạm đang trống. Trong Zalo mở file tờ khai → Chia sẻ → "Gửi sang Mã vạch" trước, rồi quay lại bấm Dán từ Zalo.';
-    else if (tt.length < 200) msg = 'Bộ nhớ tạm đang chứa chữ ("' + tt.slice(0, 40) + (tt.length > 40 ? '…' : '') + '"), không phải file tờ khai. Hãy gửi lại file từ Zalo bằng phím tắt "Gửi sang Mã vạch".';
-    else msg = 'Nội dung đã chép không phải file tờ khai đã mã hóa base64. Kiểm tra lại phím tắt: phải có dòng "Mã hóa Đầu vào phím tắt với base64" nằm trước "Sao chép vào bộ nhớ tạm" (xem hướng dẫn).';
-    help(); toast(msg, 9000); return;
+    else if (tt.length < 200 && !r.links.length) msg = 'Bộ nhớ tạm đang chứa chữ ("' + tt.slice(0, 40) + (tt.length > 40 ? '…' : '') + '"), không phải file tờ khai. Hãy gửi lại file từ Zalo bằng phím tắt "Gửi sang Mã vạch".';
+    else msg = 'Không lấy được file từ bộ nhớ tạm (' + tt.length.toLocaleString('vi') + ' ký tự): ' + (r.bad.join('; ') || 'nội dung không phải file tờ khai') + '. Hãy chụp màn hình này gửi cho người hỗ trợ.';
+    showRecv(`<button class="x" onclick="this.parentNode.hidden=true">✕</button><b>Dán từ Zalo chưa được</b><ul><li>${esc(msg)}</li></ul>`);
+    return;
   }
-  receive(files);
+  await receive(r.files);
+  if (r.bad.length) toast('Bỏ qua: ' + r.bad.join('; '), 8000);
   try { await navigator.clipboard.writeText(''); } catch (e) {}
 });
 
@@ -473,5 +516,15 @@ async function takeShared() {
   } catch (e) { toast('Không nhận được file chia sẻ: ' + e.message); }
 }
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+// Tự cập nhật: khi có bản mới thì tải lại app một lần (khỏi phải tắt hẳn app).
+if ('serviceWorker' in navigator) {
+  const hadCtl = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadCtl && !reloaded && !running && !queue.length) { reloaded = true; location.reload(); } });
+  navigator.serviceWorker.register('sw.js').then((reg) => {
+    const chk = () => reg.update().catch(() => {});
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) chk(); });
+    setInterval(chk, 30 * 60000);
+  }).catch(() => {});
+}
 boot().then(takeShared);

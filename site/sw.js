@@ -1,5 +1,5 @@
 // Lưu sẵn app trong máy để mở nhanh; nhận file chia sẻ từ app khác (Android).
-const VER = 'mv-20261217101327';
+const VER = 'mv-20261217102452';
 const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'memfs.js', 'wasm_exec.js', 'mv.wasm', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VER).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -23,6 +23,6 @@ self.addEventListener('fetch', (e) => {
     })());
     return;
   }
-  if (u.pathname.includes('/tcc/') || e.request.method !== 'GET') return;
+  if (u.pathname.includes('/tcc/') || u.pathname.endsWith('/dl') || e.request.method !== 'GET') return;
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((r) => r || fetch(e.request)));
 });
