@@ -1,5 +1,5 @@
 // Lưu sẵn app trong máy để mở nhanh; nhận file chia sẻ từ app khác (Android).
-const VER = 'mv-20261217050728';
+const VER = 'mv-20261217060332';
 const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'memfs.js', 'wasm_exec.js', 'mv.wasm', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VER).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

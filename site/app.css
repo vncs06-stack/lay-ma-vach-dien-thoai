@@ -118,3 +118,6 @@ main{padding:12px 14px calc(90px + var(--sb));max-width:720px;margin:0 auto}
 .bar[hidden]{display:none}
 .bar .prog{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .bar .prog i{display:block;height:100%;background:var(--brand);width:0;transition:width .3s}
+.steps{margin:0;padding-left:22px;font-size:13.5px;color:var(--muted);line-height:1.5}
+.steps li{margin-bottom:6px}
+.steps b{color:var(--text)}
