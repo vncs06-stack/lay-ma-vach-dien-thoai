@@ -235,7 +235,7 @@ window.share = async (k) => {
   const l = find(k); if (!l || !l.pdf) return;
   const f = pdfFile(l);
   if (navigator.canShare && navigator.canShare({ files: [f] })) {
-    try { await navigator.share({ files: [f], title: 'Mã vạch ' + l.job.tk.SoTK }); } catch (e) { if (e.name !== 'AbortError') toast('Không chia sẻ được: ' + e.message); }
+    try { await navigator.share({ files: [f] }); } catch (e) { if (e.name !== 'AbortError') toast('Không chia sẻ được: ' + e.message); }
   } else download(l);
 };
 function download(l) {
