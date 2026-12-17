@@ -121,3 +121,10 @@ main{padding:12px 14px calc(90px + var(--sb));max-width:720px;margin:0 auto}
 .steps{margin:0;padding-left:22px;font-size:13.5px;color:var(--muted);line-height:1.5}
 .steps li{margin-bottom:6px}
 .steps b{color:var(--text)}
+.hcard{background:var(--bg);border-radius:16px;padding:14px 14px 6px;margin-bottom:12px}
+.hcard h3{margin:0 0 8px;font-size:18px;color:var(--brand-2)}
+.hsteps{list-style:none;counter-reset:s;margin:0;padding:0}
+.hsteps li{counter-increment:s;position:relative;padding:0 0 12px 44px;font-size:16.5px;line-height:1.45;min-height:34px}
+.hsteps li::before{content:counter(s);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;background:var(--brand);color:#fff;font-weight:700;display:grid;place-items:center;font-size:16px}
+.hnote{margin:0 0 10px;font-size:14px;color:var(--muted)}
+.hmore summary{min-height:48px;display:flex;align-items:center;font-size:15.5px;color:var(--brand-2);font-weight:600;cursor:pointer}

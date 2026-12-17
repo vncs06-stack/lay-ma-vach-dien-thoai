@@ -352,7 +352,7 @@ $('#btnPaste').addEventListener('click', async () => {
     let msg;
     if (!tt) msg = 'Bộ nhớ tạm đang trống. Trong Zalo mở file tờ khai → Chia sẻ → "Gửi sang Mã vạch" trước, rồi quay lại bấm Dán từ Zalo.';
     else if (tt.length < 200) msg = 'Bộ nhớ tạm đang chứa chữ ("' + tt.slice(0, 40) + (tt.length > 40 ? '…' : '') + '"), không phải file tờ khai. Hãy gửi lại file từ Zalo bằng phím tắt "Gửi sang Mã vạch".';
-    else msg = 'Nội dung đã chép không phải file tờ khai đã mã hóa base64. Kiểm tra lại phím tắt: phải có dòng "Mã hóa Đầu vào phím tắt với base64" nằm trước "Sao chép vào bộ nhớ tạm" (xem hướng dẫn bên dưới).';
+    else msg = 'Nội dung đã chép không phải file tờ khai đã mã hóa base64. Kiểm tra lại phím tắt: phải có dòng "Mã hóa Đầu vào phím tắt với base64" nằm trước "Sao chép vào bộ nhớ tạm" (xem hướng dẫn).';
     help(); toast(msg, 9000); return;
   }
   receive(files);
@@ -386,7 +386,7 @@ $('#btnMenu').addEventListener('click', () => {
     <button onclick="closeSheet();shareAll()">Gửi tất cả PDF mã vạch đang lọc…</button>
     <button class="danger" onclick="clearOld()">Xóa lô cũ hơn 7 ngày (${nOld})</button>
     <button onclick="closeSheet();siteCheck()">Kiểm tra trang taichinhcong.com</button>
-    <button onclick="closeSheet();help()">Cách cài app và gửi file từ Zalo</button>
+    <button onclick="closeSheet();help()">📖 Hướng dẫn cài app và gửi file từ Zalo</button>
     <p>App tự kiểm tra lại lô chưa thông quan mỗi ${RECHECK_MIN} phút khi đang mở. Dữ liệu và PDF chỉ lưu trong điện thoại này.</p>
     <p>Phiên bản ${ready ? esc(MV.version) : '…'}</p>
   </div>`);
@@ -415,23 +415,23 @@ window.siteCheck = async () => {
   try { const s = JSON.parse(await MV.siteCheck()); toast(s.ok ? 'taichinhcong.com hoạt động bình thường' : 'Trang đang lỗi: ' + s.msg); banner(s.ok ? '' : 'taichinhcong.com: ' + s.msg); } catch (e) { toast('Lỗi: ' + e.message); }
 };
 window.help = () => {
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
-  openSheet('Cài app và gửi file từ Zalo', `<div class="menu">
-    <p><b>iPhone (Safari):</b> bấm nút Chia sẻ <b>⬆︎</b> ở thanh dưới → <b>Thêm vào MH chính</b> → Thêm.</p>
-    <p><b>Android (Chrome):</b> bấm <b>⋮</b> góc trên → <b>Thêm vào màn hình chính</b> (hoặc Cài đặt ứng dụng). Sau khi cài, trong Zalo có thể bấm Chia sẻ file tờ khai → chọn <b>Mã vạch</b>.</p>
-    <p><b>Gửi tờ khai từ Zalo trên iPhone</b>: tạo phím tắt một lần như sau.</p>
-    <ol class="steps">
-      <li>Mở app <b>Phím tắt</b> → bấm <b>＋</b>. Nếu hiện màn hình hỏi "Bạn muốn phím tắt thực hiện tác vụ gì?" thì bấm <b>Sửa</b> ở góc phải trên. Nếu đã có sẵn tác vụ "Lấy bộ nhớ tạm" hay "Hiển thị nội dung" thì vuốt sang trái để <b>xóa</b> hết.</li>
-      <li>Bấm <b>ⓘ</b> ở dưới → bật <b>Hiển thị trong Bảng chia sẻ</b>. Dòng đầu sẽ hiện <b>Nhận … từ Bảng chia sẻ</b> (để nguyên).</li>
-      <li>Thêm tác vụ <b>Mã hóa</b> (tìm "base64"): phải ghi <b>Mã hóa Đầu vào phím tắt với base64</b>. Bấm mũi tên ở tác vụ → <b>Dấu xuống dòng: Không có</b>.</li>
-      <li>Thêm tác vụ <b>Sao chép vào bộ nhớ tạm</b>.</li>
-      <li>Đặt tên phím tắt là <b>Gửi sang Mã vạch</b> → Xong.</li>
-    </ol>
-    <p>Đúng thứ tự 3 dòng: <b>Nhận … từ Bảng chia sẻ</b> → <b>Mã hóa Đầu vào phím tắt với base64</b> → <b>Sao chép vào bộ nhớ tạm</b>.</p>
-    <p>Từ đó: trong Zalo mở file tờ khai → Chia sẻ → <b>Gửi sang Mã vạch</b> → mở app này → bấm <b>Dán từ Zalo</b> → Dán.</p>
-    <p>Cách khác: Zalo → Chia sẻ → <b>Lưu vào Tệp</b>, rồi trong app bấm <b>Chọn tờ khai</b> → mục Gần đây.</p>
-    ${ios ? '' : ''}
-  </div>`);
+  const step = (arr) => '<ol class="hsteps">' + arr.map((x) => `<li>${x}</li>`).join('') + '</ol>';
+  const card = (t, body) => `<section class="hcard"><h3>${t}</h3>${body}</section>`;
+  const iosInstall = card('📲 Cài app lên màn hình chính', step(['Mở link app bằng <b>Safari</b>', 'Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên)', 'Chọn <b>Thêm vào MH chính</b> → <b>Thêm</b>']));
+  const andInstall = card('📲 Cài app lên màn hình chính', step(['Mở link app bằng <b>Chrome</b>', 'Bấm <b>⋮</b> ở góc trên', 'Chọn <b>Thêm vào màn hình chính</b>']));
+  const andZalo = card('💬 Gửi file từ Zalo', step(['Trong Zalo, mở file tờ khai → bấm <b>Chia sẻ</b>', 'Chọn <b>Mã vạch</b>. Xong!']));
+  const iosMake = card('⚙️ Làm phím tắt (chỉ làm 1 lần)', step([
+    'Mở app <b>Phím tắt</b> → bấm <b>＋</b> (nếu có màn hình hỏi thì bấm <b>Sửa</b>)',
+    'Bấm <b>ⓘ</b> → bật <b>Hiển thị trong Bảng chia sẻ</b>',
+    'Bấm <b>Thêm tác vụ</b>, gõ <b>base64</b>, chọn <b>Mã hóa</b>. Bấm mũi tên → <b>Dấu xuống dòng: Không có</b>',
+    'Thêm tác vụ <b>Sao chép vào bộ nhớ tạm</b>',
+    'Đặt tên <b>Gửi sang Mã vạch</b> → <b>Xong</b>',
+  ]) + '<p class="hnote">Nếu có sẵn tác vụ khác (như "Lấy bộ nhớ tạm") thì vuốt sang trái để xóa.</p>');
+  const iosUse = card('💬 Gửi file từ Zalo (mỗi lần)', step(['Trong Zalo, mở file tờ khai → bấm <b>Chia sẻ</b> → chọn <b>Gửi sang Mã vạch</b>', 'Mở app <b>Mã vạch</b>', 'Bấm <b>Dán từ Zalo</b> → bấm <b>Dán</b>']));
+  const body = IOS
+    ? iosInstall + iosMake + iosUse + `<details class="hmore"><summary>Hướng dẫn cho Android</summary>${andInstall}${andZalo}</details>`
+    : andInstall + andZalo + `<details class="hmore"><summary>Hướng dẫn cho iPhone</summary>${iosInstall}${iosMake}${iosUse}</details>`;
+  openSheet('Hướng dẫn', body);
 };
 
 // ---------- Khung trượt, thông báo ----------
