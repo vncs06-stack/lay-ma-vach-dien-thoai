@@ -29,6 +29,9 @@ button{cursor:pointer}
 
 main{padding:12px 14px calc(90px + var(--sb));max-width:720px;margin:0 auto}
 .actions{display:grid;grid-template-columns:1.35fr 1fr;gap:10px}
+.actions.three{grid-template-columns:1fr 1fr}
+.actions.three .primary{grid-column:1/-1}
+.big[hidden]{display:none}
 .big{display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 12px;border-radius:var(--r);border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);text-align:left;position:relative}
 .big.primary{background:var(--brand);border-color:var(--brand);color:#fff}
 .big input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}

@@ -312,6 +312,45 @@ function form(title, tk, maHQ, onOK) {
     onOK({ ...tk, SoTK: so, MST: mst, NgayISO: ngay, NgayDK: isoToVN(ngay) }, hq);
   });
 }
+// ---------- Dán file từ Zalo (iPhone: phím tắt "Gửi sang Mã vạch" chép file dạng base64 vào bộ nhớ tạm) ----------
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if (IOS) { $('#btnPaste').hidden = false; $('.actions').classList.add('three'); }
+function sniffName(b, i) {
+  const n = 'Zalo_' + (i + 1);
+  if (b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46) return n + '.pdf';
+  if (b[0] === 0xd0 && b[1] === 0xcf && b[2] === 0x11 && b[3] === 0xe0) return n + '.xls';
+  if (b[0] === 0x37 && b[1] === 0x7a && b[2] === 0xbc && b[3] === 0xaf) return n + '.7z';
+  if (b[0] === 0x50 && b[1] === 0x4b) {
+    const tail = new TextDecoder('latin1').decode(b.subarray(Math.max(0, b.length - 65536)));
+    return n + (tail.includes('xl/workbook') || tail.includes('[Content_Types].xml') && tail.includes('xl/') ? '.xlsx' : '.zip');
+  }
+  return n + '.xlsx';
+}
+function decodeClip(text) {
+  // mỗi file một dòng base64; nếu phím tắt để xuống dòng mỗi 76 ký tự thì ghép lại cho đến dòng ngắn hơn
+  const lines = text.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+  const chunks = []; let cur = '';
+  for (const ln of lines) { cur += ln; if (ln.length !== 76 && ln.length !== 64) { chunks.push(cur); cur = ''; } }
+  if (cur) chunks.push(cur);
+  const files = [];
+  chunks.forEach((c, i) => {
+    const b64 = c.replace(/^data:[^,]*,/, '').replace(/[^A-Za-z0-9+/=_-]/g, '').replace(/-/g, '+').replace(/_/g, '/');
+    if (b64.length < 100) return;
+    let bin; try { bin = atob(b64); } catch (e) { return; }
+    const u = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k);
+    files.push(new File([u], sniffName(u, i)));
+  });
+  return files;
+}
+$('#btnPaste').addEventListener('click', async () => {
+  let t = '';
+  try { t = await navigator.clipboard.readText(); } catch (e) { toast('iPhone chưa cho đọc bộ nhớ tạm, hãy bấm "Dán" khi iPhone hỏi'); return; }
+  const files = decodeClip(t || '');
+  if (!files.length) { help(); toast('Bộ nhớ tạm không có file tờ khai. Hãy chia sẻ file từ Zalo bằng phím tắt "Gửi sang Mã vạch" trước.', 6000); return; }
+  receive(files);
+  try { await navigator.clipboard.writeText(''); } catch (e) {}
+});
+
 $('#btnManual').addEventListener('click', () => {
   form('Nhập tay tờ khai', {}, '', (tk, hq) => {
     tk.File = 'Nhập tay'; tk.LaTKTQ = true;
@@ -339,7 +378,7 @@ $('#btnMenu').addEventListener('click', () => {
     <button onclick="closeSheet();shareAll()">Gửi tất cả PDF mã vạch đang lọc…</button>
     <button class="danger" onclick="clearOld()">Xóa lô cũ hơn 7 ngày (${nOld})</button>
     <button onclick="closeSheet();siteCheck()">Kiểm tra trang taichinhcong.com</button>
-    <button onclick="closeSheet();help()">Cách cài app lên màn hình chính</button>
+    <button onclick="closeSheet();help()">Cách cài app và gửi file từ Zalo</button>
     <p>App tự kiểm tra lại lô chưa thông quan mỗi ${RECHECK_MIN} phút khi đang mở. Dữ liệu và PDF chỉ lưu trong điện thoại này.</p>
     <p>Phiên bản ${ready ? esc(MV.version) : '…'}</p>
   </div>`);
@@ -369,10 +408,12 @@ window.siteCheck = async () => {
 };
 window.help = () => {
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
-  openSheet('Cài lên màn hình chính', `<div class="menu">
+  openSheet('Cài app và gửi file từ Zalo', `<div class="menu">
     <p><b>iPhone (Safari):</b> bấm nút Chia sẻ <b>⬆︎</b> ở thanh dưới → <b>Thêm vào MH chính</b> → Thêm.</p>
     <p><b>Android (Chrome):</b> bấm <b>⋮</b> góc trên → <b>Thêm vào màn hình chính</b> (hoặc Cài đặt ứng dụng). Sau khi cài, trong Zalo có thể bấm Chia sẻ file tờ khai → chọn <b>Mã vạch</b>.</p>
-    <p>Lấy file từ Zalo trên iPhone: mở file trong Zalo → Chia sẻ → <b>Lưu vào Tệp</b>, rồi trong app bấm <b>Chọn tờ khai</b>.</p>
+    <p><b>Gửi tờ khai từ Zalo trên iPhone</b> (làm một lần): mở app <b>Phím tắt</b> → <b>＋</b> → thêm tác vụ <b>Mã hóa Base64</b> (Encode with Base64), bấm mũi tên của tác vụ, chọn Ngắt dòng: <b>Không</b> → thêm tác vụ <b>Sao chép vào bộ nhớ tạm</b> → bấm ⓘ, bật <b>Hiển thị trong Bảng chia sẻ</b> → đặt tên <b>Gửi sang Mã vạch</b>.</p>
+    <p>Từ đó: trong Zalo mở file tờ khai → Chia sẻ → <b>Gửi sang Mã vạch</b> → mở app này → bấm <b>Dán từ Zalo</b> → Dán.</p>
+    <p>Cách khác: Zalo → Chia sẻ → <b>Lưu vào Tệp</b>, rồi trong app bấm <b>Chọn tờ khai</b> → mục Gần đây.</p>
     ${ios ? '' : ''}
   </div>`);
 };
