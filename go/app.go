@@ -75,7 +75,7 @@ var (
 	histPath  string
 )
 
-const version = "2026.12.33"
+const version = "2026.12.35"
 
 // Thử tạo và ghi file trong các thư mục làm việc; trả lỗi nếu không ghi được.
 func setupDirs(base string) error {

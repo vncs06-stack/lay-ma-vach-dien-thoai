@@ -16,6 +16,6 @@
     "action": "./share",
     "method": "POST",
     "enctype": "multipart/form-data",
-    "params": { "files": [{ "name": "files", "accept": [".xlsx", ".xls", ".xlsm", ".pdf", ".zip", ".7z", "application/pdf", "application/zip", "application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/x-7z-compressed", "application/octet-stream"] }] }
+    "params": { "files": [{ "name": "files", "accept": [".xlsx", ".xls", ".xlsm", ".pdf", ".xml", "text/xml", "application/xml", ".zip", ".7z", "application/pdf", "application/zip", "application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/x-7z-compressed", "application/octet-stream"] }] }
   }
 }

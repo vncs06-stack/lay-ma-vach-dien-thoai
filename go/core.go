@@ -385,6 +385,9 @@ func readRows(path string) ([][]string, error) {
 	if strings.EqualFold(filepath.Ext(path), ".pdf") {
 		return readPDFRows(path)
 	}
+	if strings.EqualFold(filepath.Ext(path), ".xml") {
+		return readXMLRows(path)
+	}
 	if strings.EqualFold(filepath.Ext(path), ".xls") {
 		return readXLSAny(path)
 	}

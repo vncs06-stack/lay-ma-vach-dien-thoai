@@ -95,7 +95,11 @@ async function receive(files) {
     let l;
     if (old) { l = old; l.job.tk = tk; l.job.loai = 'CHO'; l.job.chiTiet = 'Đang chờ tra lại…'; l.job.soGoc = ''; updated++; }
     else { l = { key, added: Date.now(), file: it.name, job: { tk, file: tk.File, loai: 'CHO', chiTiet: 'Đang chờ tra…' } }; los.unshift(l); added++; }
-    if (it.err) { l.job.loai = 'LOI'; l.job.chiTiet = it.err; dbPut(l); continue; }
+    if (it.err) {
+      // file không đọc được (vd XML ECUS đã mã hóa): lấy sẵn số tờ khai từ tên file để bấm "Sửa & tra lại" cho nhanh
+      if (!tk.SoTK) { const m = (it.name || '').match(/(?:^|\D)(\d{12})(?:\D|$)/); if (m) tk.SoTK = m[1]; }
+      l.job.loai = 'LOI'; l.job.chiTiet = it.err.replace(/[.\s]*$/, '.') + (tk.SoTK ? ' Bấm "Sửa & tra lại" để nhập mã số thuế và ngày tờ khai.' : ''); dbPut(l); continue;
+    }
     dbPut(l);
     enqueue(l);
   }
@@ -324,7 +328,11 @@ function sniffName(b, i) {
     const tail = new TextDecoder('latin1').decode(b.subarray(Math.max(0, b.length - 65536)));
     return n + (tail.includes('xl/workbook') || tail.includes('[Content_Types].xml') && tail.includes('xl/') ? '.xlsx' : '.zip');
   }
-  return null; // không phải Excel/PDF/zip/7z
+  // XML tờ khai (có thể có BOM hoặc khoảng trắng đầu)
+  const head = new TextDecoder('utf-8').decode(b.subarray(0, 200)).replace(/^\uFEFF/, '').trimStart();
+  if (head.startsWith('<?xml') || /^<[A-Za-z_]/.test(head)) return n + '.xml';
+  if (b[0] === 0xff && b[1] === 0xfe || b[0] === 0xfe && b[1] === 0xff) return n + '.xml'; // XML UTF-16
+  return null; // không phải Excel/PDF/XML/zip/7z
 }
 function decodeClip(text) {
   // mỗi file một dòng base64; nếu phím tắt để xuống dòng mỗi 76 ký tự thì ghép lại cho đến dòng ngắn hơn

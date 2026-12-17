@@ -38,7 +38,7 @@ type intakeResult struct {
 
 func extOf(n string) string { return strings.ToLower(filepath.Ext(n)) }
 
-func isExcelExt(e string) bool { return e == ".xlsx" || e == ".xlsm" || e == ".xls" || e == ".pdf" } // .pdf: tờ khai in ra PDF
+func isExcelExt(e string) bool { return e == ".xlsx" || e == ".xlsm" || e == ".xls" || e == ".pdf" || e == ".xml" } // .pdf: tờ khai in ra PDF
 
 // Mở rộng một file đã nhận thành danh sách file Excel (giải nén zip trong bộ nhớ).
 func expandItem(it inItem, depth int, res *intakeResult, out *[]inItem, budget *int64) {
@@ -131,7 +131,7 @@ func expandItem(it inItem, depth int, res *intakeResult, out *[]inItem, budget *
 	case ext == ".rar":
 		res.Skipped = append(res.Skipped, skipInfo{it.Name, "file .rar chưa đọc được (định dạng RAR đóng, chưa có thư viện đọc). Hãy giải nén hoặc nén lại thành .zip hoặc .7z rồi thả vào"})
 	default:
-		res.Skipped = append(res.Skipped, skipInfo{it.Name, "không đọc được loại file này (" + nz2(ext) + "). Chỉ nhận .xlsx, .xlsm, .xls, .pdf (tờ khai) và file nén .zip, .7z"})
+		res.Skipped = append(res.Skipped, skipInfo{it.Name, "không đọc được loại file này (" + nz2(ext) + "). Chỉ nhận .xlsx, .xlsm, .xls, .xml, .pdf (tờ khai) và file nén .zip, .7z"})
 	}
 }
 
