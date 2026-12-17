@@ -175,7 +175,7 @@ function notify(so) {
 }
 
 // ---------- Hiển thị ----------
-function kind(l) { const t = l.job.loai; return t === 'OK' || t === 'DA_QUA' ? 'ok' : t === 'CHUA_TKTQ' ? 'chua' : t === 'LOI' || t === 'LOI_TRANG' ? 'loi' : 'run'; }
+function kind(l) { const t = l.job.loai; return t === 'OK' || (t === 'DA_QUA' && l.pdf) ? 'ok' : t === 'DA_QUA' ? 'qua' : t === 'CHUA_TKTQ' ? 'chua' : t === 'LOI' || t === 'LOI_TRANG' ? 'loi' : 'run'; }
 function render() {
   const c = { all: los.length, ok: 0, chua: 0, loi: 0 };
   for (const l of los) { const k = kind(l); if (c[k] !== undefined) c[k]++; }
